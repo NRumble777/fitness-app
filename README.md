@@ -1,32 +1,21 @@
-# React + TypeScript + Vite
+# Fitness App
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A free, installable web app for nutrition guidance: daily calorie and macro targets, micronutrient reference amounts, and a 3–6 meal daily plan built from a curated meal library. Training and Physio sections are planned.
 
-Currently, two official plugins are available:
+**General guidance, not medical advice.** Speak to a healthcare professional before making big changes to your diet or exercise.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Works on phone and desktop, and offline once loaded. Add it to your home screen to install it.
+- No accounts. Everything you enter stays in your own browser; nothing is sent to a server.
 
-## React Compiler
+## Development
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Requires Node 20.19 or later.
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev      # local dev server
+npm test         # unit and component tests
+npm run build    # production build in dist/
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Pushing to `master` builds, tests and deploys the site to GitHub Pages.
