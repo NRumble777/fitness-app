@@ -137,3 +137,17 @@ describe('low or zero macro targets', () => {
     }
   });
 });
+
+describe('high-fat, low-carb targets', () => {
+  it('gets keto plans to at least 85% of their calories', () => {
+    for (const dietType of ['omnivore', 'vegan'] as const) {
+      const p = profileWith({ dietType });
+      const targets = resolveTargets(calculateMacros(p, calculateEnergy(p)), { mode: 'percent', kcal: 2000, proteinPct: 25, carbsPct: 5, fatPct: 70 });
+      const { slots } = buildSlots(p, targets, false);
+      for (const seed of [1, 2, 3]) {
+        const kcal = matchPlan(slots, dietType, seed).reduce((s, m) => s + m.candidate.actual.kcal, 0);
+        expect(kcal, `${dietType} seed ${seed}`).toBeGreaterThanOrEqual(0.85 * 2000);
+      }
+    }
+  });
+});

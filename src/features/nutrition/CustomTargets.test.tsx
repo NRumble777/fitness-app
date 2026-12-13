@@ -88,8 +88,9 @@ describe('custom targets on the Nutrition page', () => {
 
   it('gives the right reason when a near-zero macro stops meals reaching the calories', () => {
     setup({
+      profile: profileWith({ mealsPerDay: 3 }),
       savedPlan: { seed: 1, isTrainingDay: false, slots: [] },
-      customTargets: { mode: 'percent', kcal: 2800, proteinPct: 20, carbsPct: 0, fatPct: 80 },
+      customTargets: { mode: 'percent', kcal: 6000, proteinPct: 20, carbsPct: 0, fatPct: 80 },
     });
     expect(screen.getByText(/can't closely match this macro split/)).toBeInTheDocument();
     expect(screen.queryByText(/Try more meals per day/)).not.toBeInTheDocument();
