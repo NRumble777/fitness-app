@@ -1,3 +1,4 @@
+import { NutritionPage } from '../features/nutrition/NutritionPage';
 import { ProfilePage } from '../features/profile/ProfilePage';
 import { AppStateProvider, useAppState } from './AppState';
 import { ComingSoon } from './ComingSoon';
@@ -9,7 +10,7 @@ import { useHashRoute, type Route } from './useHashRoute';
 function Page({ route }: { route: Route }) {
   switch (route) {
     case 'profile': return <ProfilePage />;
-    case 'nutrition': return <h1 className="text-2xl font-bold">Nutrition</h1>;
+    case 'nutrition': return <NutritionPage />;
     case 'training': return <ComingSoon section="Training" />;
     case 'physio': return <ComingSoon section="Physio" />;
   }
