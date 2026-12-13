@@ -109,3 +109,13 @@ describe('rebuildFromSaved', () => {
     expect(new Set(rebuilt.map((m) => m.candidate.meal.id)).size).toBe(3);
   });
 });
+
+describe('regenerate variety (real library)', () => {
+  it.each(DIET_TYPES)('gives at least 2 different lunches and plans across seeds (%s)', (dietType) => {
+    const p = profileWith({ heightCm: 175, weightKg: 75, dietType });
+    const { slots } = buildSlots(p, calculateMacros(p, calculateEnergy(p)), false);
+    const plans = Array.from({ length: 20 }, (_, seed) => matchPlan(slots, dietType, seed).map((m) => m.candidate.meal.id));
+    expect(new Set(plans.map((ids) => ids[1])).size).toBeGreaterThanOrEqual(2);
+    expect(new Set(plans.map((ids) => ids.join())).size).toBeGreaterThanOrEqual(2);
+  });
+});

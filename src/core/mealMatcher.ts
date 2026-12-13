@@ -4,8 +4,8 @@ import type { DietType } from './profile';
 
 export const SERVING_STEPS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2];
 export const FIT_TOLERANCE = 0.1;
-/** Candidates whose errors fall in the same bucket count as tied; the seed orders them. */
-export const TIE_BUCKET = 0.25;
+/** Candidates within this much error of the best count as tied; the seed orders them, so Regenerate gives variety. */
+export const TIE_TOLERANCE = 0.5;
 const WEIGHTS: MacroSet = { proteinG: 3, kcal: 2, carbsG: 1, fatG: 1 };
 const KEYS = ['kcal', 'proteinG', 'carbsG', 'fatG'] as const;
 
@@ -48,11 +48,14 @@ export function bestServing(meal: Meal, target: MacroSet): Candidate {
 
 export function rankCandidates(slot: PlanSlot, diet: DietType, seed: number, library: readonly Meal[] = MEALS): Candidate[] {
   const rng = mulberry32(slotSeed(seed, slot.index));
-  return library
+  const scored = library
     .filter((m) => m.slot === slot.mealSlot && dietAllows(diet, m.diet))
     .map((m) => ({ c: bestServing(m, slot.target), tie: rng() }))
-    .sort((a, b) => Math.floor(a.c.error / TIE_BUCKET) - Math.floor(b.c.error / TIE_BUCKET) || a.tie - b.tie)
-    .map((x) => x.c);
+    .sort((a, b) => a.c.error - b.c.error);
+  if (scored.length === 0) return [];
+  const cutoff = scored[0].c.error + TIE_TOLERANCE;
+  const tied = scored.filter((x) => x.c.error <= cutoff).sort((a, b) => a.tie - b.tie);
+  return [...tied, ...scored.filter((x) => x.c.error > cutoff)].map((x) => x.c);
 }
 
 const toMatched = (slot: PlanSlot, candidate: Candidate): MatchedSlot => ({
