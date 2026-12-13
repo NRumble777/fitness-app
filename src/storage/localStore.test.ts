@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { baseProfile } from '../test/fixtures';
 import { MemoryStorage } from '../test/memoryStorage';
 import {
-  ImportError, SCHEMA_VERSION, STORAGE_KEY, clearData, emptyData, exportData, importData, loadData, saveData, type AppData,
+  BACKUP_KEY, ImportError, SCHEMA_VERSION, STORAGE_KEY, clearData, emptyData, exportData, importData, loadData, saveData, type AppData,
 } from './localStore';
 
 const full: AppData = {
@@ -26,10 +26,20 @@ describe('loadData', () => {
   it.each([
     ['corrupt JSON', '{not json'],
     ['invalid profile', JSON.stringify({ ...full, profile: { ...baseProfile, age: 10 } })],
-    ['newer schema', JSON.stringify({ ...full, schemaVersion: SCHEMA_VERSION + 1 })],
     ['missing schema', JSON.stringify({ profile: null })],
   ])('recovers from %s', (_, raw) => {
     expect(loadData(storeWith(raw))).toEqual({ data: emptyData(), status: 'recovered' });
+  });
+  it('backs up unreadable data before starting fresh', () => {
+    const s = storeWith('{broken');
+    loadData(s);
+    expect(s.getItem(BACKUP_KEY)).toBe('{broken');
+  });
+  it('reports data from a newer schema without touching it', () => {
+    const raw = JSON.stringify({ ...full, schemaVersion: SCHEMA_VERSION + 1 });
+    const s = storeWith(raw);
+    expect(loadData(s)).toEqual({ data: emptyData(), status: 'newer' });
+    expect(s.getItem(STORAGE_KEY)).toBe(raw);
   });
   it('drops an invalid saved plan but keeps the profile', () => {
     const r = loadData(storeWith(JSON.stringify({ ...full, savedPlan: { seed: 'x' } })));

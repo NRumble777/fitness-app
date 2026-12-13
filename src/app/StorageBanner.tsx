@@ -9,6 +9,11 @@ export function StorageBanner() {
       {storageStatus === 'unavailable' && (
         <p role="status" className={bannerClass}>Your browser is blocking storage, so your data won't be saved on this device.</p>
       )}
+      {storageStatus === 'newer-version' && (
+        <p role="status" className={bannerClass}>
+          Your saved data comes from a newer version of the app. Reload the page to update. Changes you make now won't be saved.
+        </p>
+      )}
       {storageStatus === 'save-failed' && (
         <p role="status" className={bannerClass}>We couldn't save your latest changes. Your browser storage may be full.</p>
       )}

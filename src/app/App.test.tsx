@@ -41,6 +41,25 @@ describe('AppShell', () => {
     expect(screen.getByText(/won't be saved on this device/)).toBeInTheDocument();
   });
 
+  it('keeps data saved by a newer version and warns', () => {
+    const s = new MemoryStorage();
+    const raw = JSON.stringify({ schemaVersion: 99, profile: null, disclaimerAcknowledged: true, savedPlan: null });
+    s.setItem(STORAGE_KEY, raw);
+    render(<AppStateProvider storage={s}><AppShell /></AppStateProvider>);
+    expect(screen.getByText(/newer version of the app/)).toBeInTheDocument();
+    expect(s.getItem(STORAGE_KEY)).toBe(raw);
+  });
+
+  it('treats storage that cannot be read as unavailable and leaves it alone', () => {
+    const s = new MemoryStorage();
+    s.setItem(STORAGE_KEY, 'precious');
+    s.getItem = () => { throw new Error('SecurityError'); };
+    render(<AppStateProvider storage={s}><AppShell /></AppStateProvider>);
+    expect(screen.getByText(/won't be saved on this device/)).toBeInTheDocument();
+    s.getItem = MemoryStorage.prototype.getItem;
+    expect(s.getItem(STORAGE_KEY)).toBe('precious');
+  });
+
   it('tells the user when saved data could not be read', () => {
     const s = new MemoryStorage();
     s.setItem(STORAGE_KEY, '{broken');

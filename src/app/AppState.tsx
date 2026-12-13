@@ -24,7 +24,7 @@ function reducer(state: AppData, action: Action): AppData {
 interface AppStateValue {
   data: AppData;
   dispatch: Dispatch<Action>;
-  storageStatus: 'ok' | 'unavailable' | 'save-failed';
+  storageStatus: 'ok' | 'unavailable' | 'newer-version' | 'save-failed';
   loadNotice: 'recovered' | null;
   dismissLoadNotice: () => void;
 }
@@ -32,8 +32,10 @@ interface AppStateValue {
 const AppStateContext = createContext<AppStateValue | null>(null);
 
 export function AppStateProvider({ children, storage }: { children: ReactNode; storage?: KeyValueStore | null }) {
-  const [store] = useState(() => (storage === undefined ? getStorage() : storage));
-  const [initial] = useState(() => loadData(store));
+  const [probed] = useState(() => (storage === undefined ? getStorage() : storage));
+  const [initial] = useState(() => loadData(probed));
+  // Never write over data we could not read or that a newer version of the app saved.
+  const store = initial.status === 'unavailable' || initial.status === 'newer' ? null : probed;
   const [data, dispatch] = useReducer(reducer, initial.data);
   const [saveFailed, setSaveFailed] = useState(false);
   const [loadNotice, setLoadNotice] = useState<'recovered' | null>(initial.status === 'recovered' ? 'recovered' : null);
@@ -50,7 +52,8 @@ export function AppStateProvider({ children, storage }: { children: ReactNode; s
     setSaveFailed(!saved);
   }, [data, store]);
 
-  const storageStatus = !store ? 'unavailable' : saveFailed ? 'save-failed' : 'ok';
+  const storageStatus =
+    initial.status === 'newer' ? 'newer-version' : !store ? 'unavailable' : saveFailed ? 'save-failed' : 'ok';
   return (
     <AppStateContext.Provider value={{ data, dispatch, storageStatus, loadNotice, dismissLoadNotice: () => setLoadNotice(null) }}>
       {children}

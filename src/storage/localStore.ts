@@ -2,6 +2,8 @@ import type { SavedSlot } from '../core/mealMatcher';
 import { parseProfile, type Profile } from '../core/profile';
 
 export const STORAGE_KEY = 'fitness-app';
+/** Holds the last unreadable copy of saved data, so starting fresh never destroys it. */
+export const BACKUP_KEY = 'fitness-app-backup';
 export const SCHEMA_VERSION = 1;
 
 export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -15,7 +17,7 @@ export interface AppData {
   savedPlan: SavedPlan | null;
 }
 
-export type LoadStatus = 'ok' | 'fresh' | 'recovered' | 'unavailable';
+export type LoadStatus = 'ok' | 'fresh' | 'recovered' | 'newer' | 'unavailable';
 
 export const emptyData = (): AppData => ({
   schemaVersion: SCHEMA_VERSION, profile: null, disclaimerAcknowledged: false, savedPlan: null,
@@ -79,12 +81,22 @@ export function loadData(store: KeyValueStore | null): { data: AppData; status: 
     return { data: emptyData(), status: 'unavailable' };
   }
   if (raw === null) return { data: emptyData(), status: 'fresh' };
+  let parsed: unknown;
   try {
-    const data = migrate(JSON.parse(raw));
-    return data ? { data, status: 'ok' } : { data: emptyData(), status: 'recovered' };
+    parsed = JSON.parse(raw);
   } catch {
-    return { data: emptyData(), status: 'recovered' };
+    parsed = undefined;
   }
+  const version = (parsed as { schemaVersion?: unknown } | null | undefined)?.schemaVersion;
+  if (typeof version === 'number' && version > SCHEMA_VERSION) return { data: emptyData(), status: 'newer' };
+  const data = migrate(parsed);
+  if (data) return { data, status: 'ok' };
+  try {
+    store.setItem(BACKUP_KEY, raw);
+  } catch {
+    // Backup is best effort; recovering still beats crashing.
+  }
+  return { data: emptyData(), status: 'recovered' };
 }
 
 export function saveData(data: AppData, store: KeyValueStore): boolean {
