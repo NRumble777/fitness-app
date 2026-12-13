@@ -34,6 +34,8 @@ export function MealPlanView({ profile, macros }: { profile: Profile; macros: Ma
     dispatch({ type: 'setSavedPlan', plan: { seed, isTrainingDay, slots: toSavedSlots(plan), ...next } });
 
   const totals = sumMacros(plan.map((m) => m.candidate.actual));
+  // A macro under 10% of calories (e.g. keto carbs) limits which meals fit, whatever the meal count.
+  const lowMacro = [4 * macros.proteinG, 4 * macros.carbsG, 9 * macros.fatG].some((k) => k < 0.1 * macros.kcal);
 
   return (
     <section aria-labelledby="meal-plan-title">
@@ -70,7 +72,11 @@ export function MealPlanView({ profile, macros }: { profile: Profile; macros: Ma
         <h3 className="font-semibold">Day total vs target</h3>
         <MacroLine actual={totals} target={macros} />
         {totals.kcal < 0.9 * macros.kcal && (
-          <p className="mt-2 text-sm">Your targets are higher than our meals can reach. Try more meals per day.</p>
+          <p className="mt-2 text-sm">
+            {lowMacro || profile.mealsPerDay >= 6
+              ? "Our meals can't closely match this macro split, so the day falls short of your calories."
+              : 'Your targets are higher than our meals can reach. Try more meals per day.'}
+          </p>
         )}
       </div>
     </section>

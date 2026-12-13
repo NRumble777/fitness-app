@@ -32,8 +32,20 @@ export function scaleMacros(meal: Meal, servings: number): MacroSet {
   return { kcal: p.kcal * servings, proteinG: p.proteinG * servings, carbsG: p.carbsG * servings, fatG: p.fatG * servings };
 }
 
+const KCAL_PER_GRAM: MacroSet = { kcal: 1, proteinG: 4, carbsG: 4, fatG: 9 };
+/**
+ * A macro's error is measured against at least this share of the slot's calories, so a tiny or zero
+ * target (e.g. keto carbs) can't outweigh calories and push the plan far below its energy target.
+ */
+const MIN_MACRO_SHARE = 0.2;
+
+function errorScale(k: (typeof KEYS)[number], target: MacroSet): number {
+  if (k === 'kcal') return Math.max(target.kcal, 1);
+  return Math.max(target[k], 1, (MIN_MACRO_SHARE * target.kcal) / KCAL_PER_GRAM[k]);
+}
+
 export function macroError(actual: MacroSet, target: MacroSet): number {
-  return KEYS.reduce((sum, k) => sum + (WEIGHTS[k] * Math.abs(actual[k] - target[k])) / Math.max(target[k], 1), 0);
+  return KEYS.reduce((sum, k) => sum + (WEIGHTS[k] * Math.abs(actual[k] - target[k])) / errorScale(k, target), 0);
 }
 
 export function bestServing(meal: Meal, target: MacroSet): Candidate {

@@ -4,6 +4,7 @@ import { DIET_TYPES, type DietType } from './profile';
 import { profileWith } from '../test/fixtures';
 import { calculateEnergy } from './energy';
 import { calculateMacros } from './macros';
+import { resolveTargets } from './customTargets';
 import { buildSlots, type PlanSlot } from './mealPlan';
 import {
   bestServing, macroError, matchPlan, mulberry32, rankCandidates, rebuildFromSaved, swapSlot, toSavedSlots,
@@ -117,5 +118,22 @@ describe('regenerate variety (real library)', () => {
     const plans = Array.from({ length: 20 }, (_, seed) => matchPlan(slots, dietType, seed).map((m) => m.candidate.meal.id));
     expect(new Set(plans.map((ids) => ids[1])).size).toBeGreaterThanOrEqual(2);
     expect(new Set(plans.map((ids) => ids.join())).size).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('low or zero macro targets', () => {
+  it.each([
+    [25, 5, 70],
+    [30, 70, 0],
+  ])('keeps calories close for a %i/%i/%i split', (proteinPct, carbsPct, fatPct) => {
+    for (const dietType of ['omnivore', 'vegan'] as const) {
+      const p = profileWith({ dietType });
+      const targets = resolveTargets(calculateMacros(p, calculateEnergy(p)), { mode: 'percent', kcal: 2000, proteinPct, carbsPct, fatPct });
+      const { slots } = buildSlots(p, targets, false);
+      for (const seed of [1, 2, 3]) {
+        const kcal = matchPlan(slots, dietType, seed).reduce((s, m) => s + m.candidate.actual.kcal, 0);
+        expect(kcal).toBeGreaterThanOrEqual(0.7 * 2000);
+      }
+    }
   });
 });
