@@ -17,6 +17,8 @@ export const baseProfile: Profile = {
   wakeTime: '07:00',
   bedTime: '23:00',
   motivation: 'general-health',
+  experience: null,
+  equipment: null,
 };
 
 export const profileWith = (overrides: Partial<Profile>): Profile => ({ ...baseProfile, ...overrides });

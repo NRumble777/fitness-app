@@ -7,6 +7,11 @@ export const PACES = ['gentle', 'standard'] as const;
 export const DIET_TYPES = ['omnivore', 'vegetarian', 'vegan'] as const;
 export const MOTIVATIONS = ['general-health', 'look-better', 'get-stronger', 'sport-performance', 'more-energy'] as const;
 
+export const EXPERIENCES = ['beginner', 'intermediate', 'advanced'] as const;
+export const EQUIPMENT_LEVELS = ['bodyweight', 'dumbbells', 'gym'] as const;
+export type Experience = (typeof EXPERIENCES)[number];
+export type Equipment = (typeof EQUIPMENT_LEVELS)[number];
+
 export type Units = 'metric' | 'imperial';
 export type Sex = (typeof SEXES)[number];
 export type ActivityLevel = (typeof ACTIVITY_LEVELS)[number];
@@ -32,6 +37,8 @@ export interface Profile {
   wakeTime: string;
   bedTime: string;
   motivation: Motivation;
+  experience: Experience | null;
+  equipment: Equipment | null;
 }
 
 export type ProfileErrors = Partial<Record<keyof Profile, string>>;
@@ -63,6 +70,8 @@ export function validateProfile(p: Profile): ProfileErrors {
   if (!isOneOf(PACES, p.pace)) e.pace = CHOOSE;
   if (!isOneOf(DIET_TYPES, p.dietType)) e.dietType = CHOOSE;
   if (!isOneOf(MOTIVATIONS, p.motivation)) e.motivation = CHOOSE;
+  if (p.experience !== null && !isOneOf(EXPERIENCES, p.experience)) e.experience = CHOOSE;
+  if (p.equipment !== null && !isOneOf(EQUIPMENT_LEVELS, p.equipment)) e.equipment = CHOOSE;
   if (!isIntIn(p.mealsPerDay, 3, 6)) e.mealsPerDay = 'Choose between 3 and 6 meals.';
   if (!isIntIn(p.trainingDaysPerWeek, 0, 7)) e.trainingDaysPerWeek = 'Choose between 0 and 7 days.';
 
@@ -92,6 +101,8 @@ export function parseProfile(raw: unknown): Profile | null {
   if (typeof r.pregnantOrBreastfeeding !== 'boolean') return null;
   if (r.trainingTime !== null && typeof r.trainingTime !== 'string') return null;
   if (r.units !== 'metric' && r.units !== 'imperial') return null;
+  const optionalString = (v: unknown) => v === undefined || v === null || typeof v === 'string';
+  if (!optionalString(r.experience) || !optionalString(r.equipment)) return null;
   const p: Profile = {
     units: r.units,
     heightCm: r.heightCm as number,
@@ -109,6 +120,8 @@ export function parseProfile(raw: unknown): Profile | null {
     wakeTime: r.wakeTime as string,
     bedTime: r.bedTime as string,
     motivation: r.motivation as Motivation,
+    experience: (r.experience ?? null) as Experience | null,
+    equipment: (r.equipment ?? null) as Equipment | null,
   };
   return Object.keys(validateProfile(p)).length === 0 ? p : null;
 }

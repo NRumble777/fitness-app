@@ -34,3 +34,13 @@ describe('profile draft', () => {
     expect(profile.pregnantOrBreastfeeding).toBe(false);
   });
 });
+
+describe('training fields in the draft', () => {
+  it('round-trips experience and equipment', () => {
+    const p = { ...baseProfile, experience: 'advanced' as const, equipment: 'dumbbells' as const };
+    expect(draftToProfile(draftFromProfile(p)).profile).toEqual(p);
+  });
+  it('maps blank choices to null', () => {
+    expect(draftToProfile(draftFromProfile(baseProfile)).profile).toMatchObject({ experience: null, equipment: null });
+  });
+});

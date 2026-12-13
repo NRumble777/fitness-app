@@ -4,7 +4,7 @@ import { navigate } from '../../app/useHashRoute';
 import type { ProfileErrors } from '../../core/profile';
 import { DEFAULT_DRAFT, draftFromProfile, draftToProfile, switchUnits, type ProfileDraft } from './draft';
 import {
-  ACTIVITY_OPTIONS, DIET_OPTIONS, GOAL_OPTIONS, MOTIVATION_OPTIONS, PACE_OPTIONS, SEX_OPTIONS, type Option,
+  ACTIVITY_OPTIONS, DIET_OPTIONS, EQUIPMENT_OPTIONS, EXPERIENCE_OPTIONS, GOAL_OPTIONS, MOTIVATION_OPTIONS, PACE_OPTIONS, SEX_OPTIONS, type Option,
 } from './options';
 
 const inputClass =
@@ -57,7 +57,7 @@ function Select({ id, label, value, options, onChange, error }: {
   );
 }
 
-function RadioGroup<T extends string>({ name, legend, value, options, onChange, error }: {
+export function RadioGroup<T extends string>({ name, legend, value, options, onChange, error }: {
   name: string; legend: string; value: T | ''; options: Option<T>[]; onChange: (v: T) => void; error?: string;
 }) {
   return (
@@ -163,6 +163,13 @@ export function ProfileForm() {
       </div>
       <Select id="motivation" label="What's your main motivation?" value={draft.motivation} options={MOTIVATION_OPTIONS}
         onChange={(v) => set('motivation', v as ProfileDraft['motivation'])} error={errors.motivation} />
+
+      <h2 className="mt-8 text-lg font-semibold">Training</h2>
+      <p className="text-sm text-slate-600 dark:text-slate-400">Used to build your training programme. You can set these later.</p>
+      <RadioGroup name="experience" legend="Training experience" value={draft.experience} options={EXPERIENCE_OPTIONS}
+        onChange={(v) => set('experience', v)} error={errors.experience} />
+      <RadioGroup name="equipment" legend="Equipment" value={draft.equipment} options={EQUIPMENT_OPTIONS}
+        onChange={(v) => set('equipment', v)} error={errors.equipment} />
 
       <button type="submit" className="mt-6 min-h-11 w-full rounded-lg bg-emerald-700 px-4 font-semibold text-white hover:bg-emerald-800 sm:w-auto">
         Save profile

@@ -1,4 +1,4 @@
-import type { ActivityLevel, DietType, Goal, Motivation, Pace, Sex } from '../../core/profile';
+import type { ActivityLevel, DietType, Equipment, Experience, Goal, Motivation, Pace, Sex } from '../../core/profile';
 
 export interface Option<T extends string> { value: T; label: string; hint?: string }
 
@@ -38,4 +38,16 @@ export const MOTIVATION_OPTIONS: Option<Motivation>[] = [
   { value: 'get-stronger', label: 'Get stronger' },
   { value: 'sport-performance', label: 'Sport performance' },
   { value: 'more-energy', label: 'More energy' },
+];
+
+export const EXPERIENCE_OPTIONS: Option<Experience>[] = [
+  { value: 'beginner', label: 'Beginner', hint: 'New to lifting, or under 6 months of regular training' },
+  { value: 'intermediate', label: 'Intermediate', hint: '6 months to 2 years of consistent training' },
+  { value: 'advanced', label: 'Advanced', hint: 'Over 2 years of structured training' },
+];
+
+export const EQUIPMENT_OPTIONS: Option<Equipment>[] = [
+  { value: 'gym', label: 'Full gym', hint: 'Barbells, machines and cables' },
+  { value: 'dumbbells', label: 'Dumbbells', hint: 'A set of dumbbells and a bench at home' },
+  { value: 'bodyweight', label: 'Bodyweight only', hint: 'No equipment: a chair, table, door frame or towel at most' },
 ];

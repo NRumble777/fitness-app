@@ -42,4 +42,13 @@ describe('ProfilePage', () => {
     await userEvent.click(screen.getByLabelText('Female'));
     expect(screen.getByLabelText(/pregnant or breastfeeding/i)).toBeInTheDocument();
   });
+
+  it('saves training experience and equipment', async () => {
+    const { storage } = renderWithStorage(<ProfilePage />, { disclaimerAcknowledged: true });
+    await fillRequired();
+    await userEvent.click(screen.getByLabelText(/^Intermediate/));
+    await userEvent.click(screen.getByLabelText(/^Full gym/));
+    await userEvent.click(screen.getByRole('button', { name: 'Save profile' }));
+    await waitFor(() => expect(stored(storage).profile).toMatchObject({ experience: 'intermediate', equipment: 'gym' }));
+  });
 });

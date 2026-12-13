@@ -1,6 +1,6 @@
 import {
   cmToFeetInches, feetInchesToCm, kgToLb, lbToKg, validateProfile,
-  type ActivityLevel, type DietType, type Goal, type Motivation, type Pace, type Profile, type ProfileErrors, type Sex, type Units,
+  type ActivityLevel, type Equipment, type Experience, type DietType, type Goal, type Motivation, type Pace, type Profile, type ProfileErrors, type Sex, type Units,
 } from '../../core/profile';
 
 export interface ProfileDraft {
@@ -20,6 +20,8 @@ export interface ProfileDraft {
   wakeTime: string;
   bedTime: string;
   motivation: Motivation;
+  experience: Experience | '';
+  equipment: Equipment | '';
 }
 
 export const DEFAULT_DRAFT: ProfileDraft = {
@@ -27,6 +29,8 @@ export const DEFAULT_DRAFT: ProfileDraft = {
   pregnantOrBreastfeeding: false, activityLevel: 'light', goal: 'maintain', pace: 'standard', dietType: 'omnivore',
   mealsPerDay: '4', trainingDaysPerWeek: '3', trainingTime: '18:00', wakeTime: '07:00', bedTime: '23:00',
   motivation: 'general-health',
+  experience: '',
+  equipment: '',
 };
 
 const num = (s: string) => (s.trim() === '' ? NaN : Number(s));
@@ -42,6 +46,7 @@ export function draftFromProfile(p: Profile): ProfileDraft {
     activityLevel: p.activityLevel, goal: p.goal, pace: p.pace, dietType: p.dietType,
     mealsPerDay: String(p.mealsPerDay), trainingDaysPerWeek: String(p.trainingDaysPerWeek),
     trainingTime: p.trainingTime ?? '18:00', wakeTime: p.wakeTime, bedTime: p.bedTime, motivation: p.motivation,
+    experience: p.experience ?? '', equipment: p.equipment ?? '',
   };
 }
 
@@ -88,6 +93,8 @@ export function draftToProfile(d: ProfileDraft): { profile: Profile; errors: Pro
     wakeTime: d.wakeTime,
     bedTime: d.bedTime,
     motivation: d.motivation,
+    experience: d.experience || null,
+    equipment: d.equipment || null,
   };
   return { profile, errors: validateProfile(profile) };
 }

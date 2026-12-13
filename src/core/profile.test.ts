@@ -67,3 +67,21 @@ describe('bmi and unit conversion', () => {
     expect(kgToLb(80)).toBeCloseTo(176.37, 2);
   });
 });
+
+describe('training fields', () => {
+  it('accepts null or a valid experience and equipment', () => {
+    expect(validateProfile(profileWith({ experience: 'intermediate', equipment: 'gym' }))).toEqual({});
+    expect(validateProfile(profileWith({ experience: null, equipment: null }))).toEqual({});
+  });
+  it('rejects unknown values', () => {
+    expect(validateProfile(profileWith({ experience: 'expert' as never })).experience).toBe('Please choose an option.');
+    expect(validateProfile(profileWith({ equipment: 'kettlebell' as never })).equipment).toBe('Please choose an option.');
+  });
+  it('treats missing training fields in older saved profiles as not set', () => {
+    const legacy = Object.fromEntries(Object.entries(baseProfile).filter(([k]) => k !== 'experience' && k !== 'equipment'));
+    expect(parseProfile(legacy)).toEqual(baseProfile);
+  });
+  it('rejects training fields of the wrong type', () => {
+    expect(parseProfile({ ...baseProfile, experience: 5 })).toBeNull();
+  });
+});
