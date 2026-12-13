@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useReducer, useState, type Dispatch, type ReactNode } from 'react';
 import type { CustomTargets } from '../core/customTargets';
 import type { Profile } from '../core/profile';
+import type { TrainingSettings } from '../core/training/settings';
 import {
   clearData, emptyData, getStorage, loadData, saveData, type AppData, type KeyValueStore, type SavedPlan,
 } from '../storage/localStore';
@@ -10,6 +11,7 @@ export type Action =
   | { type: 'acknowledgeDisclaimer' }
   | { type: 'setSavedPlan'; plan: SavedPlan | null }
   | { type: 'setCustomTargets'; custom: CustomTargets | null }
+  | { type: 'setTraining'; training: TrainingSettings | null }
   | { type: 'replaceAll'; data: AppData }
   | { type: 'clearAll' };
 
@@ -21,6 +23,7 @@ function reducer(state: AppData, action: Action): AppData {
     case 'setCustomTargets':
       // New targets get a freshly matched plan: keep the seed and day type, drop the meal choices.
       return { ...state, customTargets: action.custom, savedPlan: state.savedPlan && { ...state.savedPlan, slots: [] } };
+    case 'setTraining': return { ...state, training: action.training };
     case 'replaceAll': return action.data;
     case 'clearAll': return emptyData();
   }
@@ -48,7 +51,7 @@ export function AppStateProvider({ children, storage }: { children: ReactNode; s
   useEffect(() => {
     if (!store) return;
     let saved = true;
-    if (data.profile === null && !data.disclaimerAcknowledged && data.savedPlan === null && data.customTargets === null) {
+    if (data.profile === null && !data.disclaimerAcknowledged && data.savedPlan === null && data.customTargets === null && data.training === null) {
       clearData(store); // nothing worth keeping, e.g. after "Clear my data"
     } else {
       saved = saveData(data, store);

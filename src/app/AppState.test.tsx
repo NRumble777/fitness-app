@@ -46,3 +46,21 @@ describe('AppState custom targets', () => {
     expect(storage.getItem(STORAGE_KEY)).toBeNull();
   });
 });
+
+describe('AppState training', () => {
+  const training = { focus: 'hypertrophy', splitId: 'full-body-3', sessionMinutes: 60, startDate: '2026-12-13', swaps: {}, rollingIndex: 0 } as const;
+
+  it('stores training settings and keeps them when the profile changes', async () => {
+    const { storage } = renderWithStorage(<Dispatcher action={{ type: 'setTraining', training: { ...training, swaps: {} } }} />,
+      { disclaimerAcknowledged: true, profile: baseProfile });
+    await userEvent.click(screen.getByRole('button', { name: 'go' }));
+    expect(stored(storage).training).toEqual(training);
+  });
+
+  it('clearing data removes training settings from storage', async () => {
+    const { storage } = renderWithStorage(<Dispatcher action={{ type: 'clearAll' }} />,
+      { disclaimerAcknowledged: true, profile: baseProfile, training: { ...training, swaps: {} } });
+    await userEvent.click(screen.getByRole('button', { name: 'go' }));
+    expect(storage.getItem(STORAGE_KEY)).toBeNull();
+  });
+});

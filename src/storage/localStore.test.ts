@@ -9,6 +9,7 @@ const full: AppData = {
   schemaVersion: SCHEMA_VERSION, profile: baseProfile, disclaimerAcknowledged: true,
   savedPlan: { seed: 5, isTrainingDay: false, slots: [{ mealId: 'bf-eggs-toast', servings: 1.25 }] },
   customTargets: null,
+  training: null,
 };
 const storeWith = (raw: string) => { const s = new MemoryStorage(); s.setItem(STORAGE_KEY, raw); return s; };
 
@@ -86,16 +87,16 @@ describe('export / import', () => {
 describe('schema v2: custom targets', () => {
   const v1 = { schemaVersion: 1, profile: baseProfile, disclaimerAcknowledged: true, savedPlan: null };
 
-  it('is at schema version 2', () => {
-    expect(SCHEMA_VERSION).toBe(2);
+  it('is at schema version 3', () => {
+    expect(SCHEMA_VERSION).toBe(3);
   });
   it('migrates version 1 saved data, adding empty custom targets', () => {
     expect(loadData(storeWith(JSON.stringify(v1)))).toEqual({
-      data: { ...v1, schemaVersion: 2, customTargets: null }, status: 'ok',
+      data: { ...v1, schemaVersion: 3, customTargets: null, training: null }, status: 'ok',
     });
   });
   it('migrates version 1 import files', () => {
-    expect(importData(JSON.stringify(v1))).toEqual({ ...v1, schemaVersion: 2, customTargets: null });
+    expect(importData(JSON.stringify(v1))).toEqual({ ...v1, schemaVersion: 3, customTargets: null, training: null });
   });
   it.each([
     { mode: 'percent', kcal: 2400, proteinPct: 30, carbsPct: 45, fatPct: 25 },
@@ -112,5 +113,28 @@ describe('schema v2: custom targets', () => {
     expect(r.status).toBe('ok');
     expect(r.data.profile).toEqual(baseProfile);
     expect(r.data.customTargets).toBeNull();
+  });
+});
+
+describe('schema v3: training', () => {
+  const legacyProfile = Object.fromEntries(Object.entries(baseProfile).filter(([k]) => k !== 'experience' && k !== 'equipment'));
+  const v2 = { schemaVersion: 2, profile: legacyProfile, disclaimerAcknowledged: true, savedPlan: null, customTargets: null };
+
+  it('migrates v2 saved data and imports, adding empty training fields', () => {
+    const expected = { ...v2, schemaVersion: 3, profile: baseProfile, training: null };
+    expect(loadData(storeWith(JSON.stringify(v2)))).toEqual({ data: expected, status: 'ok' });
+    expect(importData(JSON.stringify(v2))).toEqual(expected);
+  });
+  it('round-trips training settings', () => {
+    const training = { focus: 'strength', splitId: 'ppl-rolling', sessionMinutes: 45, startDate: '2026-12-01', swaps: { 'push-a:0': 'hp-push-up' }, rollingIndex: 2 } as const;
+    const s = new MemoryStorage();
+    saveData({ ...full, training: { ...training, swaps: { ...training.swaps } } }, s);
+    expect(loadData(s).data.training).toEqual(training);
+  });
+  it('drops invalid training settings but keeps the profile', () => {
+    const r = loadData(storeWith(JSON.stringify({ ...full, training: { splitId: 'nope' } })));
+    expect(r.status).toBe('ok');
+    expect(r.data.profile).toEqual(baseProfile);
+    expect(r.data.training).toBeNull();
   });
 });
