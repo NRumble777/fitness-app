@@ -8,6 +8,7 @@ import {
 const full: AppData = {
   schemaVersion: SCHEMA_VERSION, profile: baseProfile, disclaimerAcknowledged: true,
   savedPlan: { seed: 5, isTrainingDay: false, slots: [{ mealId: 'bf-eggs-toast', servings: 1.25 }] },
+  customTargets: null,
 };
 const storeWith = (raw: string) => { const s = new MemoryStorage(); s.setItem(STORAGE_KEY, raw); return s; };
 
@@ -79,5 +80,37 @@ describe('export / import', () => {
   ])('rejects %s', (json, message) => {
     expect(() => importData(json)).toThrow(ImportError);
     expect(() => importData(json)).toThrow(message);
+  });
+});
+
+describe('schema v2: custom targets', () => {
+  const v1 = { schemaVersion: 1, profile: baseProfile, disclaimerAcknowledged: true, savedPlan: null };
+
+  it('is at schema version 2', () => {
+    expect(SCHEMA_VERSION).toBe(2);
+  });
+  it('migrates version 1 saved data, adding empty custom targets', () => {
+    expect(loadData(storeWith(JSON.stringify(v1)))).toEqual({
+      data: { ...v1, schemaVersion: 2, customTargets: null }, status: 'ok',
+    });
+  });
+  it('migrates version 1 import files', () => {
+    expect(importData(JSON.stringify(v1))).toEqual({ ...v1, schemaVersion: 2, customTargets: null });
+  });
+  it.each([
+    { mode: 'percent', kcal: 2400, proteinPct: 30, carbsPct: 45, fatPct: 25 },
+    { mode: 'grams', proteinG: 180, carbsG: 270, fatG: 67 },
+  ] as const)('round-trips custom targets in $mode mode', (customTargets) => {
+    const s = new MemoryStorage();
+    saveData({ ...full, customTargets }, s);
+    expect(loadData(s).data.customTargets).toEqual(customTargets);
+  });
+  it('drops invalid custom targets but keeps the profile', () => {
+    const r = loadData(storeWith(JSON.stringify({
+      ...full, customTargets: { mode: 'percent', kcal: 2400, proteinPct: 30, carbsPct: 45, fatPct: 20 },
+    })));
+    expect(r.status).toBe('ok');
+    expect(r.data.profile).toEqual(baseProfile);
+    expect(r.data.customTargets).toBeNull();
   });
 });
