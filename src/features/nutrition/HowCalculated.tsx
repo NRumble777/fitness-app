@@ -1,7 +1,7 @@
 import type { EnergyResult } from '../../core/energy';
 import type { MacroTargets } from '../../core/macros';
 import type { Profile } from '../../core/profile';
-import { fmt } from './TargetsCard';
+import { fmt } from './format';
 
 const GOAL_TEXT = { lose: 'Lose fat', maintain: 'Maintain', gain: 'Build muscle' } as const;
 

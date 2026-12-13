@@ -1,6 +1,6 @@
 import type { MatchedSlot } from '../../core/mealMatcher';
 import type { MacroSet } from '../../core/mealPlan';
-import { fmt } from './TargetsCard';
+import { fmt } from './format';
 
 const KIND_LABEL = { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' } as const;
 const WORKOUT_LABEL = { 'pre-workout': 'Pre-workout', 'post-workout': 'Post-workout' } as const;

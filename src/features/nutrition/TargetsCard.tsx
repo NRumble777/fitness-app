@@ -1,6 +1,6 @@
+import { fmt } from './format';
 import type { MacroTargets } from '../../core/macros';
 
-export const fmt = (n: number) => Math.round(n).toLocaleString('en-GB');
 
 export function TargetsCard({ macros }: { macros: MacroTargets }) {
   const items = [
