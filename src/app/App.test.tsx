@@ -30,10 +30,10 @@ describe('AppShell', () => {
     expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
   });
 
-  it('shows "coming soon" for Training', async () => {
+  it('shows "coming soon" for Physio', async () => {
     renderWithStorage(<AppShell />, { disclaimerAcknowledged: true });
-    await userEvent.click(screen.getByRole('link', { name: /Training/ }));
-    expect(await screen.findByText(/Training is coming soon/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('link', { name: /Physio/ }));
+    expect(await screen.findByText(/Physio is coming soon/)).toBeInTheDocument();
   });
 
   it('warns when storage is unavailable', () => {

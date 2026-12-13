@@ -4,7 +4,7 @@ import type { Route } from './useHashRoute';
 const NAV: { route: Route; label: string; soon?: boolean }[] = [
   { route: 'profile', label: 'Profile' },
   { route: 'nutrition', label: 'Nutrition' },
-  { route: 'training', label: 'Training', soon: true },
+  { route: 'training', label: 'Training' },
   { route: 'physio', label: 'Physio', soon: true },
 ];
 
