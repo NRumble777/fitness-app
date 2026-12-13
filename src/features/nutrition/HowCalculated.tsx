@@ -5,12 +5,17 @@ import { fmt } from './format';
 
 const GOAL_TEXT = { lose: 'Lose fat', maintain: 'Maintain', gain: 'Build muscle' } as const;
 
-export function HowCalculated({ profile, energy, macros }: { profile: Profile; energy: EnergyResult; macros: MacroTargets }) {
+export function HowCalculated({ profile, energy, macros, customActive }: {
+  profile: Profile; energy: EnergyResult; macros: MacroTargets; customActive: boolean;
+}) {
   const pct = Math.round(energy.adjustmentPct * 100);
   const usesReference = macros.notes.includes('protein-reference-weight');
   return (
     <details className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
       <summary className="flex min-h-11 cursor-pointer items-center font-semibold">How we calculated this</summary>
+      {customActive && (
+        <p className="mt-3 text-sm">You're using your own targets. Below is how we calculate the recommended ones.</p>
+      )}
       <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm">
         <li>
           BMR (Mifflin-St Jeor): 10 × {profile.weightKg} kg + 6.25 × {profile.heightCm} cm − 5 × {profile.age}{' '}

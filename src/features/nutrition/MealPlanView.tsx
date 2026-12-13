@@ -69,6 +69,9 @@ export function MealPlanView({ profile, macros }: { profile: Profile; macros: Ma
       <div className="mt-4 rounded-xl bg-slate-100 p-4 dark:bg-slate-800">
         <h3 className="font-semibold">Day total vs target</h3>
         <MacroLine actual={totals} target={macros} />
+        {totals.kcal < 0.9 * macros.kcal && (
+          <p className="mt-2 text-sm">Your targets are higher than our meals can reach. Try more meals per day.</p>
+        )}
       </div>
     </section>
   );

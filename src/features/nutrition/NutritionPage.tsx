@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useAppState } from '../../app/AppState';
+import { customWarnings, resolveTargets } from '../../core/customTargets';
 import { calculateEnergy } from '../../core/energy';
 import { calculateMacros } from '../../core/macros';
 import { calculateMicros } from '../../core/micros';
@@ -27,17 +28,23 @@ export function NutritionPage() {
 }
 
 function NutritionResults({ profile }: { profile: Profile }) {
+  const { data } = useAppState();
   const energy = useMemo(() => calculateEnergy(profile), [profile]);
   const macros = useMemo(() => calculateMacros(profile, energy), [profile, energy]);
+  const targets = useMemo(() => resolveTargets(macros, data.customTargets), [macros, data.customTargets]);
+  const warnings = useMemo(
+    () => (targets.source === 'custom' ? customWarnings(profile, energy, targets) : []),
+    [profile, energy, targets],
+  );
   const micros = useMemo(() => calculateMicros(profile), [profile]);
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">Nutrition</h1>
       <SafetyNotices notices={energy.notices} />
-      <TargetsCard macros={macros} />
-      <HowCalculated profile={profile} energy={energy} macros={macros} />
+      <TargetsCard profile={profile} energy={energy} calculated={macros} targets={targets} warnings={warnings} />
+      <HowCalculated profile={profile} energy={energy} macros={macros} customActive={targets.source === 'custom'} />
       <EatingDisorderNote />
-      <MealPlanView profile={profile} macros={macros} />
+      <MealPlanView profile={profile} macros={targets} />
       <MicronutrientCards micros={micros} />
     </div>
   );
