@@ -1,0 +1,127 @@
+import type { SavedSlot } from '../core/mealMatcher';
+import { parseProfile, type Profile } from '../core/profile';
+
+export const STORAGE_KEY = 'fitness-app';
+export const SCHEMA_VERSION = 1;
+
+export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
+export interface SavedPlan { seed: number; isTrainingDay: boolean; slots: SavedSlot[] }
+
+export interface AppData {
+  schemaVersion: number;
+  profile: Profile | null;
+  disclaimerAcknowledged: boolean;
+  savedPlan: SavedPlan | null;
+}
+
+export type LoadStatus = 'ok' | 'fresh' | 'recovered' | 'unavailable';
+
+export const emptyData = (): AppData => ({
+  schemaVersion: SCHEMA_VERSION, profile: null, disclaimerAcknowledged: false, savedPlan: null,
+});
+
+/** Each entry upgrades data from version N to N + 1. Add one whenever SCHEMA_VERSION increases. */
+const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {};
+
+export function getStorage(): KeyValueStore | null {
+  try {
+    const s = window.localStorage;
+    const probe = '__fitness-app-probe__';
+    s.setItem(probe, probe);
+    s.removeItem(probe);
+    return s;
+  } catch {
+    return null;
+  }
+}
+
+function parseSavedPlan(raw: unknown): SavedPlan | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.seed !== 'number' || typeof r.isTrainingDay !== 'boolean' || !Array.isArray(r.slots)) return null;
+  const valid = r.slots.every((s) => typeof s?.mealId === 'string' && typeof s?.servings === 'number');
+  if (!valid) return null;
+  return {
+    seed: r.seed,
+    isTrainingDay: r.isTrainingDay,
+    slots: r.slots.map((s: SavedSlot) => ({ mealId: s.mealId, servings: s.servings })),
+  };
+}
+
+export function migrate(raw: unknown): AppData | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  let d = raw as Record<string, unknown>;
+  if (typeof d.schemaVersion !== 'number' || !Number.isInteger(d.schemaVersion)) return null;
+  if (d.schemaVersion > SCHEMA_VERSION) return null;
+  while ((d.schemaVersion as number) < SCHEMA_VERSION) {
+    const step = MIGRATIONS[d.schemaVersion as number];
+    if (!step) return null;
+    d = step(d);
+  }
+  const profile = d.profile === null ? null : parseProfile(d.profile);
+  if (d.profile !== null && profile === null) return null;
+  if (typeof d.disclaimerAcknowledged !== 'boolean') return null;
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    profile,
+    disclaimerAcknowledged: d.disclaimerAcknowledged,
+    savedPlan: d.savedPlan == null ? null : parseSavedPlan(d.savedPlan),
+  };
+}
+
+export function loadData(store: KeyValueStore | null): { data: AppData; status: LoadStatus } {
+  if (!store) return { data: emptyData(), status: 'unavailable' };
+  let raw: string | null;
+  try {
+    raw = store.getItem(STORAGE_KEY);
+  } catch {
+    return { data: emptyData(), status: 'unavailable' };
+  }
+  if (raw === null) return { data: emptyData(), status: 'fresh' };
+  try {
+    const data = migrate(JSON.parse(raw));
+    return data ? { data, status: 'ok' } : { data: emptyData(), status: 'recovered' };
+  } catch {
+    return { data: emptyData(), status: 'recovered' };
+  }
+}
+
+export function saveData(data: AppData, store: KeyValueStore): boolean {
+  try {
+    store.setItem(STORAGE_KEY, JSON.stringify(data));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function clearData(store: KeyValueStore): void {
+  try {
+    store.removeItem(STORAGE_KEY);
+  } catch {
+    // Nothing we can do; the in-memory state is still reset by the caller.
+  }
+}
+
+export const exportData = (data: AppData) => JSON.stringify(data, null, 2);
+
+export class ImportError extends Error {
+  name = 'ImportError';
+}
+
+export function importData(json: string): AppData {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(json);
+  } catch {
+    throw new ImportError("That file isn't valid JSON.");
+  }
+  const version = (raw as { schemaVersion?: unknown } | null)?.schemaVersion;
+  if (typeof version === 'number' && version > SCHEMA_VERSION) {
+    throw new ImportError('This file was made by a newer version of the app.');
+  }
+  const data = migrate(raw);
+  if (!data) throw new ImportError("That file doesn't look like data exported from this app.");
+  return data;
+}
