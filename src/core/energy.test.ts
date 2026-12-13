@@ -30,7 +30,7 @@ describe('calculateEnergy', () => {
     const r = calculateEnergy(profileWith({
       sex: 'female', weightKg: 60, heightCm: 165, age: 40, activityLevel: 'sedentary', goal: 'lose', pace: 'standard',
     }));
-    expect(r.targetKcal).toBe(1270);
+    expect(r.targetKcal).toBe(1280); // BMR 1270.25 → never round below it
     expect(r.notices).toContain('calorie-floor-applied');
   });
   it('blocks a deficit when BMI < 18.5', () => {
@@ -45,5 +45,16 @@ describe('calculateEnergy', () => {
       expect(r.effectiveGoal).toBe('maintain');
       expect(r.notices).toContain('pregnancy-no-deficit');
     }
+  });
+});
+
+describe('calorie floor rounding', () => {
+  it('never rounds the floored target below BMR', () => {
+    // BMR 1032.75 would round down to 1030
+    const r = calculateEnergy(profileWith({
+      sex: 'female', age: 55, heightCm: 155, weightKg: 50, activityLevel: 'sedentary', goal: 'lose', pace: 'standard',
+    }));
+    expect(r.bmr).toBeCloseTo(1032.75, 5);
+    expect(r.targetKcal).toBe(1040);
   });
 });

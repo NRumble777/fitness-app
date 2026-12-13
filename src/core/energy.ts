@@ -49,6 +49,8 @@ export function calculateEnergy(p: Profile): EnergyResult {
   const adjustmentPct = GOAL_ADJUSTMENTS[effectiveGoal][p.pace];
   const adjustedKcal = tdee * (1 + adjustmentPct);
   if (adjustedKcal < base) notices.push('calorie-floor-applied');
+  let targetKcal = roundTo(Math.max(adjustedKcal, base), 10);
+  if (targetKcal < base) targetKcal += 10; // rounding must never undercut the BMR floor
 
   return {
     bmr: base,
@@ -57,7 +59,7 @@ export function calculateEnergy(p: Profile): EnergyResult {
     effectiveGoal,
     adjustmentPct,
     adjustedKcal,
-    targetKcal: roundTo(Math.max(adjustedKcal, base), 10),
+    targetKcal,
     notices,
   };
 }
