@@ -1,0 +1,65 @@
+import { createContext, useContext, useEffect, useReducer, useState, type Dispatch, type ReactNode } from 'react';
+import type { Profile } from '../core/profile';
+import {
+  clearData, emptyData, getStorage, loadData, saveData, type AppData, type KeyValueStore, type SavedPlan,
+} from '../storage/localStore';
+
+export type Action =
+  | { type: 'setProfile'; profile: Profile }
+  | { type: 'acknowledgeDisclaimer' }
+  | { type: 'setSavedPlan'; plan: SavedPlan | null }
+  | { type: 'replaceAll'; data: AppData }
+  | { type: 'clearAll' };
+
+function reducer(state: AppData, action: Action): AppData {
+  switch (action.type) {
+    case 'setProfile': return { ...state, profile: action.profile };
+    case 'acknowledgeDisclaimer': return { ...state, disclaimerAcknowledged: true };
+    case 'setSavedPlan': return { ...state, savedPlan: action.plan };
+    case 'replaceAll': return action.data;
+    case 'clearAll': return emptyData();
+  }
+}
+
+interface AppStateValue {
+  data: AppData;
+  dispatch: Dispatch<Action>;
+  storageStatus: 'ok' | 'unavailable' | 'save-failed';
+  loadNotice: 'recovered' | null;
+  dismissLoadNotice: () => void;
+}
+
+const AppStateContext = createContext<AppStateValue | null>(null);
+
+export function AppStateProvider({ children, storage }: { children: ReactNode; storage?: KeyValueStore | null }) {
+  const [store] = useState(() => (storage === undefined ? getStorage() : storage));
+  const [initial] = useState(() => loadData(store));
+  const [data, dispatch] = useReducer(reducer, initial.data);
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [loadNotice, setLoadNotice] = useState<'recovered' | null>(initial.status === 'recovered' ? 'recovered' : null);
+
+  useEffect(() => {
+    if (!store) return;
+    let saved = true;
+    if (data.profile === null && !data.disclaimerAcknowledged && data.savedPlan === null) {
+      clearData(store); // nothing worth keeping, e.g. after "Clear my data"
+    } else {
+      saved = saveData(data, store);
+    }
+    // oxlint-disable-next-line react/set-state-in-effect -- reflects the result of syncing to external storage
+    setSaveFailed(!saved);
+  }, [data, store]);
+
+  const storageStatus = !store ? 'unavailable' : saveFailed ? 'save-failed' : 'ok';
+  return (
+    <AppStateContext.Provider value={{ data, dispatch, storageStatus, loadNotice, dismissLoadNotice: () => setLoadNotice(null) }}>
+      {children}
+    </AppStateContext.Provider>
+  );
+}
+
+export function useAppState(): AppStateValue {
+  const value = useContext(AppStateContext);
+  if (!value) throw new Error('useAppState must be used inside AppStateProvider');
+  return value;
+}

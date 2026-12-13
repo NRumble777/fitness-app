@@ -1,3 +1,40 @@
+import { AppStateProvider, useAppState } from './AppState';
+import { ComingSoon } from './ComingSoon';
+import { DisclaimerModal } from './DisclaimerModal';
+import { Layout } from './Layout';
+import { StorageBanner } from './StorageBanner';
+import { useHashRoute, type Route } from './useHashRoute';
+
+function Page({ route }: { route: Route }) {
+  switch (route) {
+    case 'profile': return <h1 className="text-2xl font-bold">Your profile</h1>;
+    case 'nutrition': return <h1 className="text-2xl font-bold">Nutrition</h1>;
+    case 'training': return <ComingSoon section="Training" />;
+    case 'physio': return <ComingSoon section="Physio" />;
+  }
+}
+
+export function AppShell() {
+  const { data, dispatch } = useAppState();
+  const route = useHashRoute();
+  const showDisclaimer = !data.disclaimerAcknowledged;
+  return (
+    <>
+      <div inert={showDisclaimer}>
+        <Layout route={route}>
+          <StorageBanner />
+          <Page route={route} />
+        </Layout>
+      </div>
+      {showDisclaimer && <DisclaimerModal onAcknowledge={() => dispatch({ type: 'acknowledgeDisclaimer' })} />}
+    </>
+  );
+}
+
 export function App() {
-  return <h1>Fitness App</h1>;
+  return (
+    <AppStateProvider>
+      <AppShell />
+    </AppStateProvider>
+  );
 }
