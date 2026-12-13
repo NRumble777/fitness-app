@@ -5,6 +5,7 @@ import { calculateMacros } from '../../core/macros';
 import { calculateMicros } from '../../core/micros';
 import type { Profile } from '../../core/profile';
 import { HowCalculated } from './HowCalculated';
+import { MealPlanView } from './MealPlanView';
 import { MicronutrientCards } from './MicronutrientCards';
 import { EatingDisorderNote, SafetyNotices } from './SafetyNotices';
 import { TargetsCard } from './TargetsCard';
@@ -36,6 +37,7 @@ function NutritionResults({ profile }: { profile: Profile }) {
       <TargetsCard macros={macros} />
       <HowCalculated profile={profile} energy={energy} macros={macros} />
       <EatingDisorderNote />
+      <MealPlanView profile={profile} macros={macros} />
       <MicronutrientCards micros={micros} />
     </div>
   );
