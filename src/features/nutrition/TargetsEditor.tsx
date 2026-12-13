@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   convertMode, customWarnings, resolveTargets, validateCustomTargets,
-  type CustomTargetErrors, type CustomTargets, type TargetMode,
+  type CustomTargetErrors, type CustomTargetField, type CustomTargets, type TargetMode,
 } from '../../core/customTargets';
 import type { EnergyResult } from '../../core/energy';
 import type { MacroTargets } from '../../core/macros';
@@ -34,9 +34,12 @@ function fromDraft(d: Draft): CustomTargets {
 const errorClass = 'mt-1 text-sm text-red-700 dark:text-red-400';
 const toggleClass = 'min-h-11 px-4 aria-pressed:bg-emerald-700 aria-pressed:text-white first:rounded-l-lg last:rounded-r-lg';
 
-function NumberField({ id, label, value, onChange, error, preview }: {
+function NumberField({ id, label, value, onChange, error, preview, extraErrorId }: {
   id: string; label: string; value: string; onChange: (v: string) => void; error?: string; preview?: string;
+  /** id of a shared error (e.g. the percentage total) that also describes this field */
+  extraErrorId?: string;
 }) {
+  const describedBy = [error && `${id}-error`, extraErrorId].filter(Boolean).join(' ') || undefined;
   return (
     <div className="mt-3">
       <label htmlFor={id} className="block font-medium">{label}</label>
@@ -47,8 +50,8 @@ function NumberField({ id, label, value, onChange, error, preview }: {
           inputMode="numeric"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={error ? `${id}-error` : undefined}
+          aria-invalid={error || extraErrorId ? true : undefined}
+          aria-describedby={describedBy}
           className="block min-h-11 w-28 rounded-lg border border-slate-300 bg-white px-3 aria-[invalid=true]:border-red-700 dark:border-slate-700 dark:bg-slate-900"
         />
         {preview && <span className="text-sm text-slate-600 dark:text-slate-400">{preview}</span>}
@@ -64,6 +67,10 @@ export function TargetsEditor({ profile, energy, calculated, initial, onSave, on
 }) {
   const [draft, setDraft] = useState<Draft>(() => toDraft(initial));
   const [errors, setErrors] = useState<CustomTargetErrors>({});
+  // Move focus into the editor when it opens.
+  useEffect(() => {
+    document.getElementById(initial.mode === 'percent' ? 'ct-kcal' : 'ct-proteinG')?.focus();
+  }, []); // only when the editor opens
   const set = (key: keyof Omit<Draft, 'mode'>) => (value: string) => setDraft((d) => ({ ...d, [key]: value }));
 
   const custom = fromDraft(draft);
@@ -81,7 +88,19 @@ export function TargetsEditor({ profile, energy, calculated, initial, onSave, on
   function save() {
     const e = validateCustomTargets(custom);
     setErrors(e);
-    if (Object.keys(e).length === 0) onSave(custom);
+    if (Object.keys(e).length === 0) {
+      onSave(custom);
+      return;
+    }
+    // Focus the first problem so its (linked) error is announced.
+    const fieldFor: Record<CustomTargetField, string> = {
+      kcal: draft.mode === 'percent' ? 'ct-kcal' : 'ct-proteinG',
+      proteinPct: 'ct-proteinPct', carbsPct: 'ct-carbsPct', fatPct: 'ct-fatPct', total: 'ct-proteinPct',
+      proteinG: 'ct-proteinG', carbsG: 'ct-carbsG', fatG: 'ct-fatG',
+    };
+    const order: CustomTargetField[] = ['kcal', 'proteinPct', 'carbsPct', 'fatPct', 'total', 'proteinG', 'carbsG', 'fatG'];
+    const first = order.find((k) => e[k]);
+    if (first) document.getElementById(fieldFor[first])?.focus();
   }
 
   const total = [draft.proteinPct, draft.carbsPct, draft.fatPct].map(num).reduce((s, v) => s + (Number.isFinite(v) ? v : 0), 0);
@@ -97,19 +116,19 @@ export function TargetsEditor({ profile, energy, calculated, initial, onSave, on
       {draft.mode === 'percent' ? (
         <>
           <NumberField id="ct-kcal" label="Calories (kcal)" value={draft.kcal} onChange={set('kcal')} error={errors.kcal} />
-          <NumberField id="ct-proteinPct" label="Protein (%)" value={draft.proteinPct} onChange={set('proteinPct')} error={errors.proteinPct} preview={grams(resolved.proteinG)} />
-          <NumberField id="ct-carbsPct" label="Carbs (%)" value={draft.carbsPct} onChange={set('carbsPct')} error={errors.carbsPct} preview={grams(resolved.carbsG)} />
-          <NumberField id="ct-fatPct" label="Fat (%)" value={draft.fatPct} onChange={set('fatPct')} error={errors.fatPct} preview={grams(resolved.fatG)} />
+          <NumberField id="ct-proteinPct" label="Protein (%)" value={draft.proteinPct} onChange={set('proteinPct')} error={errors.proteinPct} extraErrorId={errors.total ? 'ct-total-error' : undefined} preview={grams(resolved.proteinG)} />
+          <NumberField id="ct-carbsPct" label="Carbs (%)" value={draft.carbsPct} onChange={set('carbsPct')} error={errors.carbsPct} extraErrorId={errors.total ? 'ct-total-error' : undefined} preview={grams(resolved.carbsG)} />
+          <NumberField id="ct-fatPct" label="Fat (%)" value={draft.fatPct} onChange={set('fatPct')} error={errors.fatPct} extraErrorId={errors.total ? 'ct-total-error' : undefined} preview={grams(resolved.fatG)} />
           <p aria-live="polite" className="mt-3 text-sm font-medium">{totalText}</p>
-          {errors.total && <p className={errorClass}>{errors.total}</p>}
+          {errors.total && <p id="ct-total-error" className={errorClass}>{errors.total}</p>}
         </>
       ) : (
         <>
-          <NumberField id="ct-proteinG" label="Protein (g)" value={draft.proteinG} onChange={set('proteinG')} error={errors.proteinG} />
-          <NumberField id="ct-carbsG" label="Carbs (g)" value={draft.carbsG} onChange={set('carbsG')} error={errors.carbsG} />
-          <NumberField id="ct-fatG" label="Fat (g)" value={draft.fatG} onChange={set('fatG')} error={errors.fatG} />
+          <NumberField id="ct-proteinG" label="Protein (g)" value={draft.proteinG} onChange={set('proteinG')} error={errors.proteinG} extraErrorId={errors.kcal ? 'ct-kcal-error' : undefined} />
+          <NumberField id="ct-carbsG" label="Carbs (g)" value={draft.carbsG} onChange={set('carbsG')} error={errors.carbsG} extraErrorId={errors.kcal ? 'ct-kcal-error' : undefined} />
+          <NumberField id="ct-fatG" label="Fat (g)" value={draft.fatG} onChange={set('fatG')} error={errors.fatG} extraErrorId={errors.kcal ? 'ct-kcal-error' : undefined} />
           <p aria-live="polite" className="mt-3 text-sm font-medium">{Number.isFinite(resolved.kcal) ? `= ${fmt(resolved.kcal)} kcal` : ''}</p>
-          {errors.kcal && <p className={errorClass}>{errors.kcal}</p>}
+          {errors.kcal && <p id="ct-kcal-error" className={errorClass}>{errors.kcal}</p>}
         </>
       )}
 

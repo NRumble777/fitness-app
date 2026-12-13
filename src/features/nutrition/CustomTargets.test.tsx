@@ -104,6 +104,39 @@ describe('custom targets on the Nutrition page', () => {
     expect(card().getByText(/told us you're pregnant or breastfeeding/)).toBeInTheDocument();
   });
 
+  it('moves focus into the editor and back to the button on Cancel and Save', async () => {
+    setup();
+    await userEvent.click(card().getByRole('button', { name: 'Customise' }));
+    expect(screen.getByLabelText('Calories (kcal)')).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(card().getByRole('button', { name: 'Customise' })).toHaveFocus();
+    await userEvent.click(card().getByRole('button', { name: 'Customise' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save targets' }));
+    expect(card().getByRole('button', { name: 'Edit' })).toHaveFocus();
+  });
+
+  it('focuses the first problem on a failed save and links the total error to the fields', async () => {
+    setup();
+    await userEvent.click(card().getByRole('button', { name: 'Customise' }));
+    await setField('Fat (%)', '19');
+    await userEvent.click(screen.getByRole('button', { name: 'Save targets' }));
+    const protein = screen.getByLabelText('Protein (%)');
+    expect(protein).toHaveFocus();
+    expect(protein).toHaveAccessibleDescription(/Percentages must add up to 100%/);
+  });
+
+  it('links the grams-mode calorie error to the gram fields', async () => {
+    setup({ customTargets: { mode: 'grams', proteinG: 180, carbsG: 270, fatG: 67 } });
+    await userEvent.click(card().getByRole('button', { name: 'Edit' }));
+    await setField('Protein (g)', '50');
+    await setField('Carbs (g)', '100');
+    await setField('Fat (g)', '20');
+    await userEvent.click(screen.getByRole('button', { name: 'Save targets' }));
+    const protein = screen.getByLabelText('Protein (g)');
+    expect(protein).toHaveFocus();
+    expect(protein).toHaveAccessibleDescription(/These add up to 780 kcal/);
+  });
+
   it('still builds a plan when a macro is 0', () => {
     setup({ customTargets: { mode: 'percent', kcal: 2000, proteinPct: 40, carbsPct: 60, fatPct: 0 } });
     expect(screen.getAllByRole('button', { name: /^Swap / })).toHaveLength(4);

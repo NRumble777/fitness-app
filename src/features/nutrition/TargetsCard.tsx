@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAppState } from '../../app/AppState';
 import { customFromCalculated, type CustomWarning, type ResolvedTargets } from '../../core/customTargets';
 import type { EnergyResult } from '../../core/energy';
@@ -15,6 +15,13 @@ export function TargetsCard({ profile, energy, calculated, targets, warnings }: 
 }) {
   const { data, dispatch } = useAppState();
   const [editing, setEditing] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const wasEditing = useRef(false);
+  // Return focus to the Customise/Edit button when the editor closes.
+  useEffect(() => {
+    if (wasEditing.current && !editing) toggleRef.current?.focus();
+    wasEditing.current = editing;
+  }, [editing]);
   const isCustom = targets.source === 'custom';
   const items = [
     ['Protein', targets.proteinG], ['Carbs', targets.carbsG], ['Fat', targets.fatG], ['Fibre', targets.fibreG],
@@ -23,6 +30,7 @@ export function TargetsCard({ profile, energy, calculated, targets, warnings }: 
   function reset() {
     if (window.confirm('Reset to your recommended targets? Your custom numbers will be removed.')) {
       dispatch({ type: 'setCustomTargets', custom: null });
+      toggleRef.current?.focus();
     }
   }
 
@@ -72,7 +80,7 @@ export function TargetsCard({ profile, energy, calculated, targets, warnings }: 
             </p>
           )}
           <div className="mt-4 flex flex-wrap gap-3">
-            <button type="button" onClick={() => setEditing(true)} className={buttonClass}>{isCustom ? 'Edit' : 'Customise'}</button>
+            <button ref={toggleRef} type="button" onClick={() => setEditing(true)} className={buttonClass}>{isCustom ? 'Edit' : 'Customise'}</button>
             {isCustom && <button type="button" onClick={reset} className={buttonClass}>Reset to recommended</button>}
           </div>
         </>
