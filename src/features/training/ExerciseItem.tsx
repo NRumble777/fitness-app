@@ -1,0 +1,55 @@
+import type { Scheme } from '../../core/training/scheme';
+import type { PlannedExercise } from '../../core/training/session';
+import { getExercise } from '../../data/exercises';
+
+export function formatRest(sec: number): string {
+  return sec >= 120 ? `${sec / 60} min` : `${sec} s`;
+}
+
+export function formatScheme(s: Scheme, timed = false): string {
+  if (s.format === 'interval') return `${s.sets} rounds × ${s.on} s on / ${s.off} s off`;
+  if (timed) return `${s.sets} × ${s.repsLow * 3}–${s.repsHigh * 3} s holds`;
+  return s.repsLow === s.repsHigh ? `${s.sets} × ${s.repsLow} reps` : `${s.sets} × ${s.repsLow}–${s.repsHigh} reps`;
+}
+
+export function ExerciseItem({ planned, onSwap }: { planned: PlannedExercise; onSwap: (key: string, id: string | null) => void }) {
+  const { exercise, scheme, supersetWith } = planned;
+  const easier = exercise.easier ? getExercise(exercise.easier) : undefined;
+  const harder = exercise.harder ? getExercise(exercise.harder) : undefined;
+  const partner = supersetWith ? getExercise(supersetWith) : undefined;
+  return (
+    <li className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
+      <p className="font-semibold">
+        {exercise.name}
+        {partner && <span className="ml-2 rounded bg-sky-100 px-2 py-0.5 text-xs text-sky-900">Superset with {partner.name}</span>}
+      </p>
+      <p className="mt-1 text-sm">
+        {formatScheme(scheme, exercise.timed)}
+        {scheme.format === 'reps' && ` · rest ${formatRest(scheme.restSec)} · ${scheme.rir} reps in reserve`}
+      </p>
+      <details className="mt-2 text-sm">
+        <summary className="flex min-h-11 cursor-pointer items-center font-medium">How to</summary>
+        <ul className="list-disc pl-5">{exercise.cues.map((c) => <li key={c}>{c}</li>)}</ul>
+        <p className="mt-2">{planned.progression}</p>
+        {easier && <p className="mt-1">Easier: {easier.name}</p>}
+        {harder && <p className="mt-1">Harder: {harder.name}</p>}
+      </details>
+      <div className="mt-2 flex flex-wrap items-center gap-3">
+        <select
+          aria-label={`Swap ${exercise.name}`}
+          value={exercise.id}
+          onChange={(e) => onSwap(planned.key, e.target.value)}
+          className="min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+        >
+          {planned.options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
+        </select>
+        {planned.swapped && (
+          <button type="button" onClick={() => onSwap(planned.key, null)} aria-label={`Back to default for ${exercise.name}`}
+            className="min-h-11 rounded-lg border border-slate-300 px-3 text-sm dark:border-slate-700">
+            Back to default
+          </button>
+        )}
+      </div>
+    </li>
+  );
+}

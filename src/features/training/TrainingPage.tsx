@@ -1,17 +1,11 @@
 import { useAppState } from '../../app/AppState';
-import type { Profile } from '../../core/profile';
-import type { TrainingSettings } from '../../core/training/settings';
 import { getSplit } from '../../data/splits';
 import { ProgrammeSetup } from './ProgrammeSetup';
+import { ProgrammeView } from './ProgrammeView';
 import { TrainingDetailsCard } from './TrainingDetailsCard';
 import { TrainingNotices } from './TrainingNotices';
 
 const link = 'mt-4 inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-4 font-semibold text-white hover:bg-emerald-800';
-
-// Replaced by ProgrammeView in the next task.
-function ProgrammeSummary({ settings }: { profile: Profile; settings: TrainingSettings }) {
-  return <p>{getSplit(settings.splitId)?.name}</p>;
-}
 
 export function TrainingPage() {
   const { data } = useAppState();
@@ -28,7 +22,7 @@ export function TrainingPage() {
   } else if (!training) {
     content = <ProgrammeSetup profile={profile} />;
   } else {
-    content = <ProgrammeSummary profile={profile} settings={training} />;
+    content = <ProgrammeView profile={profile} settings={training} />;
   }
 
   return (
