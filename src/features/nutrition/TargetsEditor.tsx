@@ -69,7 +69,7 @@ export function TargetsEditor({ profile, energy, calculated, initial, onSave, on
   const custom = fromDraft(draft);
   const resolved = resolveTargets(calculated, custom);
   const complete = [resolved.kcal, resolved.proteinG, resolved.carbsG, resolved.fatG].every(Number.isFinite);
-  const warnings = complete ? customWarnings(profile, energy, resolved) : [];
+  const warnings = complete ? customWarnings(profile, energy, resolved, custom) : [];
   const grams = (n: number) => (Number.isFinite(n) ? `= ${fmt(n)} g` : undefined);
 
   function switchMode(mode: TargetMode) {

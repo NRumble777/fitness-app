@@ -171,3 +171,17 @@ describe('customWarnings', () => {
     expect(customWarnings(baseProfile, energy, t({ kcal: 2000, fatG: 45 }))).not.toContain('low-fat');
   });
 });
+
+describe('low-fat warning in percent mode', () => {
+  const energy = calculateEnergy(baseProfile);
+  const check = (fatPct: number) => {
+    const c: CustomTargets = { mode: 'percent', kcal: 2000, proteinPct: 30, carbsPct: 70 - fatPct, fatPct };
+    return customWarnings(baseProfile, energy, resolveTargets(calculated, c), c);
+  };
+  it('does not warn at exactly 20% even though grams round down', () => {
+    expect(check(20)).not.toContain('low-fat'); // 44.4 g rounds to 44 g = 396 kcal
+  });
+  it('warns below 20%', () => {
+    expect(check(19)).toContain('low-fat');
+  });
+});

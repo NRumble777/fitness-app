@@ -126,13 +126,17 @@ export type CustomWarning =
 export const MIN_PROTEIN_G_PER_KG = 0.8;
 export const MIN_FAT_SHARE = 0.2;
 
-export function customWarnings(p: Profile, energy: EnergyResult, t: MacroTargets): CustomWarning[] {
+export function customWarnings(
+  p: Profile, energy: EnergyResult, t: MacroTargets, custom: CustomTargets | null = null,
+): CustomWarning[] {
   const warnings: CustomWarning[] = [];
   if (t.kcal < energy.bmr) warnings.push('below-bmr');
   const belowMaintenance = t.kcal < energy.tdee;
   if (belowMaintenance && p.sex === 'female' && p.pregnantOrBreastfeeding) warnings.push('pregnancy-below-maintenance');
   else if (belowMaintenance && bmi(p.heightCm, p.weightKg) < 18.5) warnings.push('underweight-below-maintenance');
   if (t.proteinG < MIN_PROTEIN_G_PER_KG * p.weightKg) warnings.push('low-protein');
-  if (9 * t.fatG < MIN_FAT_SHARE * t.kcal) warnings.push('low-fat');
+  // In percent mode use the entered share: rounding grams down must not trigger a false warning at exactly 20%.
+  const lowFat = custom?.mode === 'percent' ? custom.fatPct < MIN_FAT_SHARE * 100 : 9 * t.fatG < MIN_FAT_SHARE * t.kcal;
+  if (lowFat) warnings.push('low-fat');
   return warnings;
 }

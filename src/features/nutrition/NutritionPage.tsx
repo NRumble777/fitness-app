@@ -33,14 +33,15 @@ function NutritionResults({ profile }: { profile: Profile }) {
   const macros = useMemo(() => calculateMacros(profile, energy), [profile, energy]);
   const targets = useMemo(() => resolveTargets(macros, data.customTargets), [macros, data.customTargets]);
   const warnings = useMemo(
-    () => (targets.source === 'custom' ? customWarnings(profile, energy, targets) : []),
-    [profile, energy, targets],
+    () => (targets.source === 'custom' ? customWarnings(profile, energy, targets, data.customTargets) : []),
+    [profile, energy, targets, data.customTargets],
   );
   const micros = useMemo(() => calculateMicros(profile), [profile]);
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">Nutrition</h1>
-      <SafetyNotices notices={energy.notices} />
+      {/* These notices describe the recommended targets; custom targets carry their own warnings. */}
+      {targets.source === 'calculated' && <SafetyNotices notices={energy.notices} />}
       <TargetsCard profile={profile} energy={energy} calculated={macros} targets={targets} warnings={warnings} />
       <HowCalculated profile={profile} energy={energy} macros={macros} customActive={targets.source === 'custom'} />
       <EatingDisorderNote />

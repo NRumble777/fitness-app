@@ -95,6 +95,15 @@ describe('custom targets on the Nutrition page', () => {
     expect(screen.queryByText(/Try more meals per day/)).not.toBeInTheDocument();
   });
 
+  it('does not show recommended-target safety notices that contradict custom targets', () => {
+    setup({
+      profile: profileWith({ sex: 'female', pregnantOrBreastfeeding: true }),
+      customTargets: { ...custom, kcal: 1800 },
+    });
+    expect(screen.queryByText(/showing maintenance targets only/)).not.toBeInTheDocument();
+    expect(card().getByText(/told us you're pregnant or breastfeeding/)).toBeInTheDocument();
+  });
+
   it('still builds a plan when a macro is 0', () => {
     setup({ customTargets: { mode: 'percent', kcal: 2000, proteinPct: 40, carbsPct: 60, fatPct: 0 } });
     expect(screen.getAllByRole('button', { name: /^Swap / })).toHaveLength(4);
