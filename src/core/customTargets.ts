@@ -1,4 +1,6 @@
+import type { EnergyResult } from './energy';
 import type { MacroTargets } from './macros';
+import { bmi, type Profile } from './profile';
 import { roundTo } from './round';
 
 export type CustomTargets =
@@ -67,4 +69,70 @@ export function customFromCalculated(calculated: MacroTargets, mode: TargetMode)
   return mode === 'grams'
     ? { mode: 'grams', proteinG, carbsG, fatG }
     : { mode: 'percent', kcal, ...percentSplit(proteinG, carbsG, fatG) };
+}
+
+export type CustomTargetField = 'kcal' | 'proteinPct' | 'carbsPct' | 'fatPct' | 'total' | 'proteinG' | 'carbsG' | 'fatG';
+export type CustomTargetErrors = Partial<Record<CustomTargetField, string>>;
+
+const isWholeIn = (v: number, min: number, max: number) => Number.isInteger(v) && v >= min && v <= max;
+const RANGE = 'between 1,000 and 6,000';
+
+export function validateCustomTargets(c: CustomTargets): CustomTargetErrors {
+  const e: CustomTargetErrors = {};
+  if (c.mode === 'percent') {
+    if (!Number.isInteger(c.kcal)) e.kcal = 'Please enter your calories.';
+    else if (c.kcal < KCAL_MIN || c.kcal > KCAL_MAX) e.kcal = `Calories must be ${RANGE}.`;
+    const keys = ['proteinPct', 'carbsPct', 'fatPct'] as const;
+    for (const k of keys) if (!isWholeIn(c[k], 0, 100)) e[k] = 'Enter a whole number from 0 to 100.';
+    if (keys.every((k) => !e[k])) {
+      const sum = c.proteinPct + c.carbsPct + c.fatPct;
+      if (sum !== 100) e.total = `Percentages must add up to 100% (currently ${sum}%).`;
+    }
+  } else {
+    const keys = ['proteinG', 'carbsG', 'fatG'] as const;
+    for (const k of keys) if (!isWholeIn(c[k], 0, GRAMS_MAX)) e[k] = 'Enter a whole number of grams from 0 to 1,000.';
+    if (keys.every((k) => !e[k])) {
+      const kcal = kcalFromGrams(c.proteinG, c.carbsG, c.fatG);
+      if (kcal < KCAL_MIN || kcal > KCAL_MAX) {
+        e.kcal = `These add up to ${kcal.toLocaleString('en-GB')} kcal. Calories must be ${RANGE}.`;
+      }
+    }
+  }
+  return e;
+}
+
+export function parseCustomTargets(raw: unknown): CustomTargets | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const r = raw as Record<string, unknown>;
+  const numbers = (keys: string[]) => keys.every((k) => typeof r[k] === 'number');
+  let c: CustomTargets;
+  if (r.mode === 'percent' && numbers(['kcal', 'proteinPct', 'carbsPct', 'fatPct'])) {
+    c = { mode: 'percent', kcal: r.kcal as number, proteinPct: r.proteinPct as number, carbsPct: r.carbsPct as number, fatPct: r.fatPct as number };
+  } else if (r.mode === 'grams' && numbers(['proteinG', 'carbsG', 'fatG'])) {
+    c = { mode: 'grams', proteinG: r.proteinG as number, carbsG: r.carbsG as number, fatG: r.fatG as number };
+  } else {
+    return null;
+  }
+  return Object.keys(validateCustomTargets(c)).length === 0 ? c : null;
+}
+
+export type CustomWarning =
+  | 'below-bmr'
+  | 'pregnancy-below-maintenance'
+  | 'underweight-below-maintenance'
+  | 'low-protein'
+  | 'low-fat';
+
+export const MIN_PROTEIN_G_PER_KG = 0.8;
+export const MIN_FAT_SHARE = 0.2;
+
+export function customWarnings(p: Profile, energy: EnergyResult, t: MacroTargets): CustomWarning[] {
+  const warnings: CustomWarning[] = [];
+  if (t.kcal < energy.bmr) warnings.push('below-bmr');
+  const belowMaintenance = t.kcal < energy.tdee;
+  if (belowMaintenance && p.sex === 'female' && p.pregnantOrBreastfeeding) warnings.push('pregnancy-below-maintenance');
+  else if (belowMaintenance && bmi(p.heightCm, p.weightKg) < 18.5) warnings.push('underweight-below-maintenance');
+  if (t.proteinG < MIN_PROTEIN_G_PER_KG * p.weightKg) warnings.push('low-protein');
+  if (9 * t.fatG < MIN_FAT_SHARE * t.kcal) warnings.push('low-fat');
+  return warnings;
 }
