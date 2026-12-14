@@ -107,3 +107,20 @@ describe('pregnancy-safe sessions', () => {
     }
   });
 });
+
+describe('equipment tier', () => {
+  it("uses the user's own equipment for main lifts on every variant day", () => {
+    for (const t of getSplit('full-body-3')!.sessions) {
+      const s = buildSession(t, { ...ctx, equipment: 'dumbbells' });
+      for (const m of s.exercises.filter((e) => e.slot.role === 'main')) {
+        const hasDumbbellOption = m.options.some((o) => o.equipment === 'dumbbells');
+        if (hasDumbbellOption) expect(m.exercise.equipment, `${t.id}: ${m.exercise.id}`).toBe('dumbbells');
+      }
+    }
+  });
+  it('gives gym users weighted arm exercises as Arms-day main lifts', () => {
+    const s = buildSession(session('body-part-5', 4), ctx);
+    expect(s.exercises.filter((e) => e.slot.role === 'main').map((e) => e.exercise.id)).toEqual(['bi-ez-curl', 'tr-cable-pushdown']);
+  });
+});
+

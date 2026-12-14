@@ -1,4 +1,4 @@
-import { EXERCISES, equipmentAllows, type Exercise } from '../../data/exercises';
+import { EQUIPMENT_RANK, EXERCISES, equipmentAllows, type Exercise } from '../../data/exercises';
 import type { SlotTemplate } from '../../data/splits';
 import { bmi, type Equipment, type Experience, type Profile } from '../profile';
 
@@ -21,7 +21,14 @@ export function candidatesFor(slot: SlotTemplate, ctx: SelectionContext): Exerci
     && e.level <= maxLevel
     && (!ctx.lowImpact || e.impact === 'low')
     && (!ctx.avoidLying || !e.position));
-  return [...all.filter((e) => e.role === preferred), ...all.filter((e) => e.role !== preferred)];
+  // The user's own equipment first (a dumbbell owner gets dumbbell work), then the preferred role, then library order.
+  return all
+    .map((e, i) => ({ e, i }))
+    .sort((a, b) =>
+      EQUIPMENT_RANK[b.e.equipment] - EQUIPMENT_RANK[a.e.equipment]
+      || Number(b.e.role === preferred) - Number(a.e.role === preferred)
+      || a.i - b.i)
+    .map((x) => x.e);
 }
 
 export function pickExercise(
@@ -30,9 +37,12 @@ export function pickExercise(
   if (candidates.length === 0) return null;
   const swap = swapId ? candidates.find((e) => e.id === swapId) : undefined;
   if (swap) return { exercise: swap, swapped: true };
-  for (let i = 0; i < candidates.length; i++) {
-    const e = candidates[(variant + i) % candidates.length];
-    if (!used.has(e.id)) return { exercise: e, swapped: false };
-  }
-  return { exercise: candidates[variant % candidates.length], swapped: false };
+  // Rotate A/B/C variants among weighted exercises when the user has equipment and there's a choice,
+  // so variety never drops a gym or dumbbell user down to bodyweight moves.
+  const weighted = candidates[0].equipment !== 'bodyweight';
+  const tier = weighted ? candidates.filter((e) => e.equipment !== 'bodyweight') : candidates;
+  const rotate = (list: Exercise[]) => list.map((_, i) => list[(variant + i) % list.length]);
+  const ordered = tier.length >= 2 ? [...rotate(tier), ...candidates.slice(tier.length)] : rotate(candidates);
+  const fresh = ordered.find((e) => !used.has(e.id));
+  return { exercise: fresh ?? ordered[0], swapped: false };
 }
