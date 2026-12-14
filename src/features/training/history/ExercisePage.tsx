@@ -53,7 +53,7 @@ export function ExercisePage({ exerciseId, profile, settings, onBack }: {
         {suggestion && <p className="mt-1 text-sm">Next time: {suggestion.note}</p>}
       </section>
 
-      {points.length >= 2
+      {kind === 'interval' ? <p className="text-sm">Interval exercises are tracked by rounds in your workout history.</p> : points.length >= 2
         ? <LineChart title={title} points={points} valueHeader={kind === 'weighted' ? unitLabel(units) : kind === 'timed' ? 'Seconds' : 'Reps'} />
         : <p className="text-sm">Log this exercise in two sessions to see a chart.</p>}
 

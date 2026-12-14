@@ -96,3 +96,19 @@ describe('ExercisePage', () => {
     expect(screen.queryByText('Stalled')).not.toBeInTheDocument();
   });
 });
+
+describe('ExercisePage for intervals', () => {
+  it('explains that interval exercises have no progress chart', () => {
+    const interval = (daysAgo: number): WorkoutLog => ({
+      id: `i${daysAgo}`, date: addDays(today, -daysAgo), splitId: 'full-body-conditioning-4', sessionId: 'conditioning-a', durationMin: 30, deload: false,
+      exercises: [{ exerciseId: 'cd-rower', slotKey: 'conditioning-a:0', role: 'main', supersetWith: null,
+        target: { sets: 7, repsLow: 0, repsHigh: 0, format: 'interval', timed: false, restSec: 30 },
+        sets: [1, 2, 3].map(() => ({ weightKg: null, reps: 0, done: true })) }],
+    });
+    renderWithStorage(<ExercisePage exerciseId="cd-rower" profile={profile} settings={settings} onBack={vi.fn()} />,
+      { disclaimerAcknowledged: true, profile, training: settings, workouts: [interval(1), interval(4)] });
+    expect(screen.getByText('Interval exercises are tracked by rounds in your workout history.')).toBeInTheDocument();
+    expect(screen.queryByText(/Log this exercise in two sessions/)).not.toBeInTheDocument();
+  });
+});
+

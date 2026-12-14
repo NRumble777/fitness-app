@@ -2,6 +2,8 @@ import { addDays, weekdayIndex } from '../dates';
 import type { LoggedExercise, LoggedSet, WorkoutLog } from './types';
 
 export const epley = (weightKg: number, reps: number) => weightKg * (1 + reps / 30);
+/** Sets above this many reps are too far from a 1-rep effort to estimate one. */
+export const MAX_E1RM_REPS = 30;
 
 export type LogKind = 'weighted' | 'bodyweight' | 'timed' | 'interval';
 
@@ -18,7 +20,7 @@ export function bestOf(e: LoggedExercise): Best | null {
   if (kind === 'interval') return null;
   const done = e.sets.filter((s) => s.done);
   const scored = kind === 'weighted'
-    ? done.filter((s) => s.weightKg !== null && s.reps >= 1 && s.reps <= 12).map((s) => ({ value: epley(s.weightKg as number, s.reps), set: s }))
+    ? done.filter((s) => s.weightKg !== null && s.reps >= 1 && s.reps <= MAX_E1RM_REPS).map((s) => ({ value: epley(s.weightKg as number, s.reps), set: s }))
     : done.map((s) => ({ value: s.reps, set: s }));
   return scored.reduce<Best | null>((best, x) => (!best || x.value > best.value ? x : best), null);
 }

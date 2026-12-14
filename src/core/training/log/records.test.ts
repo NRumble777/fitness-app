@@ -38,8 +38,8 @@ describe('records', () => {
     expect(exerciseKind(entry('a', [[null, 30]], { timed: true }))).toBe('timed');
     expect(exerciseKind(entry('a', [[null, 0]], { format: 'interval' }))).toBe('interval');
   });
-  it('takes the best set, ignoring undone sets and sets over 12 reps', () => {
-    const b = bestOf(entry('a', [[60, 10], [100, 15], [70, 5, false], [65, 6]]))!;
+  it('takes the best set, ignoring undone sets and sets over 30 reps', () => {
+    const b = bestOf(entry('a', [[60, 10], [100, 35], [70, 5, false], [65, 6]]))!;
     expect(b.set).toMatchObject({ weightKg: 60, reps: 10 });
     expect(bestOf(entry('a', [[null, 12], [null, 15]]))!.value).toBe(15);
     expect(bestOf(entry('a', [[null, 0]], { format: 'interval' }))).toBeNull();
@@ -65,3 +65,13 @@ describe('records', () => {
     expect(newBests(workout('2026-12-10', [entry('z', [[60, 9]])]), prior)).toEqual([]);
   });
 });
+
+describe('high-rep weighted sets', () => {
+  it('estimate a 1-rep max for endurance-style sets up to 30 reps', () => {
+    expect(bestOf(entry('a', [[40, 15], [40, 15]]))!.value).toBeCloseTo(epley(40, 15), 5);
+    const history = [workout('2026-12-10', [entry('g', [[24, 15]])]), workout('2026-12-03', [entry('g', [[22, 15]])])];
+    expect(exerciseSeries('g', history)).toHaveLength(2);
+    expect(newBests(workout('2026-12-17', [entry('g', [[26, 15]])]), history).map((b) => b.exerciseId)).toEqual(['g']);
+  });
+});
+
