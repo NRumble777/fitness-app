@@ -4,7 +4,7 @@ import type { Profile } from '../../../core/profile';
 import { blockWeek } from '../../../core/training/block';
 import { isValidDate, toLocalDate } from '../../../core/training/dates';
 import type { WorkoutLog } from '../../../core/training/log/types';
-import { buildWorkout, completedOnly } from '../../../core/training/log/workout';
+import { buildWorkout, completedOnly, MAX_DURATION_MIN } from '../../../core/training/log/workout';
 import { buildSession } from '../../../core/training/session';
 import type { TrainingSettings } from '../../../core/training/settings';
 import { getSplit } from '../../../data/splits';
@@ -48,7 +48,7 @@ export function PastWorkoutEditor({ profile, settings, existing, onClose }: {
   function save() {
     if (!isValidDate(date)) return setError('Please enter a date.');
     if (date > today) return setError("The date can't be in the future.");
-    const minutes = duration.trim() === '' ? null : Math.max(0, Math.round(Number(duration)));
+    const minutes = duration.trim() === '' ? null : Math.min(MAX_DURATION_MIN, Math.max(0, Math.round(Number(duration))));
     const cleaned = completedOnly({ ...draft, date, durationMin: Number.isFinite(minutes) ? minutes : null });
     if (!cleaned) return setError('Tick at least one set to save.');
     dispatch({ type: 'saveWorkout', workout: cleaned });

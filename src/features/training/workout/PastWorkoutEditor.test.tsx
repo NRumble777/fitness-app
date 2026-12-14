@@ -64,4 +64,12 @@ describe('PastWorkoutEditor', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Delete workout' }));
     await waitFor(() => expect(stored(storage).workouts).toEqual([]));
   });
+
+  it('caps the duration at 24 hours', async () => {
+    const { storage } = setup(null);
+    await userEvent.type(screen.getByLabelText('Duration (minutes)'), '5000');
+    await userEvent.click(within(firstCard()).getByRole('button', { name: 'Set 1 done' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save workout' }));
+    await waitFor(() => expect(stored(storage).workouts[0]?.durationMin).toBe(1440));
+  });
 });

@@ -97,6 +97,15 @@ describe('WorkoutScreen', () => {
     await waitFor(() => expect(stored(storage).activeWorkout?.exercises[0].sets[0].weightKg).toBe(Number(typed)));
   });
 
+  it('clamps weights and reps to sensible limits', async () => {
+    const { storage } = setup();
+    await userEvent.type(screen.getByLabelText('Set 1 weight (kg)'), '-20');
+    const reps = screen.getByLabelText('Set 1 reps');
+    await userEvent.clear(reps);
+    await userEvent.type(reps, '10000');
+    await waitFor(() => expect(stored(storage).activeWorkout?.exercises[0].sets[0]).toMatchObject({ weightKg: 0, reps: 1000 }));
+  });
+
   it('swaps an exercise mid-workout and saves the swap to the programme', async () => {
     const { storage } = setup();
     await userEvent.selectOptions(screen.getByLabelText('Swap Barbell bench press'), 'hp-db-bench-press');

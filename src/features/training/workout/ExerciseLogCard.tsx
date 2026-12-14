@@ -3,11 +3,13 @@ import type { Suggestion } from '../../../core/training/log/suggest';
 import type { LoggedExercise, LoggedSet, WorkoutLog } from '../../../core/training/log/types';
 import { fromDisplay, toDisplay, unitLabel } from '../../../core/training/log/units';
 import type { PlannedExercise } from '../../../core/training/session';
+import { MAX_REPS, MAX_WEIGHT_KG } from '../../../core/training/log/workout';
 import { getExercise } from '../../../data/exercises';
 import { formatRest } from '../ExerciseItem';
 import { formatSets, shortDate } from '../format';
 import { NumberInput } from './NumberInput';
 
+const clamp = (n: number, max: number) => Math.min(max, Math.max(0, n));
 const small = 'min-h-11 rounded-lg border border-slate-300 px-3 text-sm dark:border-slate-700';
 
 export function targetLine(t: LoggedExercise['target']): string {
@@ -86,15 +88,15 @@ export function ExerciseLogCard({ logged, index, units, history, suggestion, pla
               <NumberInput
                 label={`Set ${i + 1} weight (${unitLabel(units)})`} step={units === 'metric' ? 0.5 : 1}
                 value={s.weightKg === null ? null : toDisplay(s.weightKg, units)}
-                normalise={(n) => toDisplay(fromDisplay(n, units), units)}
-                onChange={(n) => setSet(i, { weightKg: n === null ? null : fromDisplay(n, units) })}
+                normalise={(n) => toDisplay(clamp(fromDisplay(n, units), MAX_WEIGHT_KG), units)}
+                onChange={(n) => setSet(i, { weightKg: n === null ? null : clamp(fromDisplay(n, units), MAX_WEIGHT_KG) })}
               />
             )}
             {bodyweight && <span className="text-sm text-slate-600 dark:text-slate-400">Bodyweight</span>}
             {!interval && (
               <NumberInput
-                label={`Set ${i + 1} ${timed ? 'seconds' : 'reps'}`} step={1} value={s.reps} normalise={(n) => Math.max(0, Math.round(n))}
-                onChange={(n) => setSet(i, { reps: n === null ? 0 : Math.max(0, Math.round(n)) })}
+                label={`Set ${i + 1} ${timed ? 'seconds' : 'reps'}`} step={1} value={s.reps} normalise={(n) => clamp(Math.round(n), MAX_REPS)}
+                onChange={(n) => setSet(i, { reps: n === null ? 0 : clamp(Math.round(n), MAX_REPS) })}
               />
             )}
             <button

@@ -117,7 +117,19 @@ export function loadData(store: KeyValueStore | null): { data: AppData; status: 
   const version = (parsed as { schemaVersion?: unknown } | null | undefined)?.schemaVersion;
   if (typeof version === 'number' && version > SCHEMA_VERSION) return { data: emptyData(), status: 'newer' };
   const data = migrate(parsed);
-  if (data) return { data, status: 'ok' };
+  if (data) {
+    // Workouts that fail validation are dropped; keep a copy of the raw data so nothing is lost for good.
+    const r = parsed as { workouts?: unknown; activeWorkout?: unknown };
+    const rawCount = Array.isArray(r.workouts) ? r.workouts.length : 0;
+    if (data.workouts.length < rawCount || (r.activeWorkout != null && data.activeWorkout === null)) {
+      try {
+        store.setItem(BACKUP_KEY, raw);
+      } catch {
+        // Best effort.
+      }
+    }
+    return { data, status: 'ok' };
+  }
   try {
     store.setItem(BACKUP_KEY, raw);
   } catch {

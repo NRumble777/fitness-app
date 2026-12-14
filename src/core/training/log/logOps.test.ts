@@ -121,3 +121,13 @@ describe('parsing', () => {
     expect(parseActiveWorkout({ ...valid, startedAt: 5 })?.startedAt).toBe(5);
   });
 });
+
+describe('write-side limits', () => {
+  it('caps the duration of a workout finished much later at 24 hours', () => {
+    const w = { ...log('2026-12-10', 'hp-bench-press', 8), startedAt: 0 };
+    expect(finishWorkout(w, 2 * 24 * 60 * 60_000)?.durationMin).toBe(1440);
+  });
+  it('rejects an active workout with no exercises', () => {
+    expect(parseActiveWorkout({ ...log('2026-12-10', 'x', 8), exercises: [], startedAt: 1 })).toBeNull();
+  });
+});

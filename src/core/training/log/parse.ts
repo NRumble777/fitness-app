@@ -52,7 +52,7 @@ export function parseWorkout(raw: unknown): WorkoutLog | null {
 export function parseActiveWorkout(raw: unknown): ActiveWorkout | null {
   const w = parseWorkout(raw);
   const startedAt = isObject(raw) ? raw.startedAt : undefined;
-  return w && typeof startedAt === 'number' && Number.isFinite(startedAt) ? { ...w, startedAt } : null;
+  return w && w.exercises.length > 0 && typeof startedAt === 'number' && Number.isFinite(startedAt) ? { ...w, startedAt } : null;
 }
 
 export function parseWorkouts(raw: unknown): WorkoutLog[] {

@@ -169,3 +169,15 @@ describe('schema v4: workouts', () => {
     expect(r.data.profile).toEqual(baseProfile);
   });
 });
+
+describe('dropped workouts', () => {
+  it('backs up saved data when a workout or active workout cannot be read', () => {
+    const raw = JSON.stringify({ ...full, workouts: [{ bad: true }], activeWorkout: null });
+    const s = storeWith(raw);
+    expect(loadData(s).data.workouts).toEqual([]);
+    expect(s.getItem(BACKUP_KEY)).toBe(raw);
+    const fine = storeWith(JSON.stringify(full));
+    loadData(fine);
+    expect(fine.getItem(BACKUP_KEY)).toBeNull();
+  });
+});
