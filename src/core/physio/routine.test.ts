@@ -48,7 +48,7 @@ describe('routineState', () => {
   });
   it('counts the day from the start, and holds the phase with hold days', () => {
     expect(strain(5).day).toBe(6);
-    expect(strain(5, 3).phase.id).toBe('calm');
+    expect(strain(14, 3).phase.id).toBe('rebuild');
     expect(phaseDay({ startDate: ago(2), holdDays: 6 }, today)).toBe(0);
   });
   it('moves tight and overuse from Ease to Build on day 14', () => {
@@ -76,6 +76,29 @@ describe('routineState', () => {
   });
 });
 
+describe('holding a phase', () => {
+  it('is offered only in the last 3 days before the next phase', () => {
+    const at = (n: number) => routineState(r({ problem: 'strain', startDate: ago(n) }), today, false);
+    expect(at(11)).toMatchObject({ daysToNext: 4, canHold: false });
+    expect(at(12)).toMatchObject({ daysToNext: 3, canHold: true });
+    expect(at(15)).toMatchObject({ daysToNext: null, canHold: false });
+    expect(routineState(r({ problem: 'strain', startDate: ago(12), holdDays: 3 }), today, false).daysToNext).toBe(6);
+  });
+  it('never moves a routine back a phase', () => {
+    for (const problem of PROBLEMS) {
+      for (let n = 0; n <= 45; n++) {
+        const before = r({ problem, startDate: ago(n) });
+        const after = holdPhase(before, today);
+        expect(routineState(after, today, false).index, `${problem}/${n}`).toBe(routineState(before, today, false).index);
+      }
+    }
+  });
+  it('ignores a hold that is not offered', () => {
+    const early = r({ problem: 'strain', startDate: ago(5) });
+    expect(holdPhase(early, today)).toBe(early);
+  });
+});
+
 describe('done and streak', () => {
   it('toggles today, keeping dates sorted and unique', () => {
     const done = toggleDone(r({ doneDates: [ago(1)] }), today);
@@ -92,7 +115,9 @@ describe('done and streak', () => {
     expect(streak([today, today, ago(1)], today)).toBe(2);
   });
   it('holds the phase by 3 days at a time', () => {
-    expect(holdPhase(holdPhase(r())).holdDays).toBe(6);
+    const late = r({ problem: 'strain', startDate: ago(12) });
+    expect(holdPhase(late, today).holdDays).toBe(3);
+    expect(holdPhase(holdPhase(late, today), today).holdDays).toBe(3);
   });
 });
 

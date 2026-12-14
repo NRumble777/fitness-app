@@ -198,6 +198,14 @@ describe('Your routines', () => {
     await waitFor(() => expect(stored(storage).routines).toEqual([]));
   });
 
+  it('only offers a hold near the next phase, and says when it starts', async () => {
+    setup({ routines: [routine({ problem: 'strain', startDate: addDays(today, -5) })] });
+    await userEvent.click(screen.getByRole('button', { name: 'Open Knee: pulled or strained' }));
+    expect(screen.getByText(/Rebuild phase/)).toBeInTheDocument();
+    expect(screen.getByText('Next phase starts in 10 days.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Still too sore/ })).not.toBeInTheDocument();
+  });
+
   it('shows the 6-week check', async () => {
     setup({ routines: [routine({ startDate: addDays(today, -42) })] });
     await userEvent.click(screen.getByRole('button', { name: 'Open Knee: tight or stiff' }));

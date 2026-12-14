@@ -45,6 +45,10 @@ export interface RoutineState {
   day: number;
   showCheck: boolean;
   drills: SoftDrill[];
+  /** Days until the next phase starts, or null in the last phase. */
+  daysToNext: number | null;
+  /** "Still too sore" is offered only in the last few days before the next phase, so a hold never moves back a phase. */
+  canHold: boolean;
 }
 
 export function routineState(
@@ -56,6 +60,7 @@ export function routineState(
   const phase = phases[index];
   const elapsed = Math.max(0, daysBetween(r.startDate, today));
   const finished = r.problem === 'soreness' && elapsed >= SORENESS_DAYS;
+  const daysToNext = index < phases.length - 1 ? phases[index + 1].fromDay - pd : null;
   return {
     phase,
     index,
@@ -64,6 +69,8 @@ export function routineState(
     day: elapsed + 1,
     showCheck: r.problem !== 'soreness' && elapsed >= CHECK_DAY,
     drills: finished ? [] : drillsFor(r.region, phase, avoidLying),
+    daysToNext,
+    canHold: !finished && daysToNext !== null && daysToNext <= HOLD_STEP,
   };
 }
 
@@ -92,7 +99,9 @@ export function streak(doneDates: string[], today: string): number {
   return n;
 }
 
-export const holdPhase = (r: Routine): Routine => ({ ...r, holdDays: r.holdDays + HOLD_STEP });
+/** Pushes the next phase back by HOLD_STEP days; ignored unless a hold is offered. */
+export const holdPhase = (r: Routine, today: string): Routine =>
+  (routineState(r, today, false).canHold ? { ...r, holdDays: r.holdDays + HOLD_STEP } : r);
 
 export const activeRoutines = (list: Routine[]) => list.filter((r) => r.status === 'active');
 export const endedRoutines = (list: Routine[]) =>

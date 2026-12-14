@@ -28,6 +28,11 @@ export function RoutineView({ routine, today, onBack }: { routine: Routine; toda
         {phaseText(state)} · day {state.day} · {streakText(streak(routine.doneDates, today))}
       </p>
       <p>{state.finished ? SORENESS_DONE : state.phase.note}</p>
+      {state.daysToNext !== null && !state.finished && (
+        <p aria-live="polite" className="text-sm">
+          Next phase starts in {state.daysToNext} {state.daysToNext === 1 ? 'day' : 'days'}.
+        </p>
+      )}
       {state.showCheck && <p className="rounded-lg bg-amber-100 p-3 text-sm text-amber-950">{CHECK_TEXT}</p>}
       {!state.finished && (
         <>
@@ -37,8 +42,8 @@ export function RoutineView({ routine, today, onBack }: { routine: Routine; toda
       )}
       <div className="flex flex-wrap gap-2">
         <DoneTodayButton routine={routine} today={today} />
-        {!state.isLast && !state.finished && (
-          <button type="button" onClick={() => dispatch({ type: 'updateRoutine', routine: holdPhase(routine) })} className={btn}>
+        {state.canHold && (
+          <button type="button" onClick={() => dispatch({ type: 'updateRoutine', routine: holdPhase(routine, today) })} className={btn}>
             Still too sore — stay here a few more days
           </button>
         )}
