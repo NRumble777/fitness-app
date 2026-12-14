@@ -82,7 +82,7 @@ describe('suggestNext', () => {
     const sameWeek = ['2026-12-16', '2026-12-15', '2026-12-14'].map((d) => log(d, 'hp-bench-press', three(100, 4)));
     expect(suggestNext(p, sameWeek, c).kind).not.toBe('reset');
     const threeWeeks = ['2026-12-14', '2026-12-07', '2026-11-30'].map((d) => log(d, 'hp-bench-press', three(100, 4)));
-    expect(suggestNext(p, threeWeeks, c).kind).toBe('reset');
+    expect(suggestNext(p, threeWeeks, c)).toMatchObject({ kind: 'reset', note: expect.stringMatching(/^Stalled for 3 weeks:/) });
   });
   it('drops to about 90% in a deload week', () => {
     expect(suggestNext(plan('hp-bench-press'), [log('2026-12-10', 'hp-bench-press', three(60, 9))], { ...ctx, deload: true }))

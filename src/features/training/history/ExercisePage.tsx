@@ -32,7 +32,8 @@ export function ExercisePage({ exerciseId, profile, settings, onBack }: {
     .find((p) => p.exercise.id === exerciseId);
   const suggestion = planned ? suggestNext(planned, data.workouts, suggestContextFor(profile, settings, today, deload)) : null;
   const role = planned?.slot.role ?? entries[0]?.e.role ?? 'accessory';
-  const stalled = isStalled(exerciseId, data.workouts, weeklyProgression(settings.focus, profile.experience!, role));
+  const weekly = weeklyProgression(settings.focus, profile.experience!, role);
+  const stalled = isStalled(exerciseId, data.workouts, weekly);
 
   const title = kind === 'weighted' ? `Estimated 1-rep max (${unitLabel(units)})` : kind === 'timed' ? 'Best hold (seconds)' : 'Best reps';
   const points = series.map((p) => ({
@@ -53,7 +54,7 @@ export function ExercisePage({ exerciseId, profile, settings, onBack }: {
         </div>
         {suggestion && <p className="mt-1 text-sm">Next time: {suggestion.note}</p>}
         {stalled && !suggestion && (
-          <p className="mt-1 text-sm">No progress in 3 sessions: try about 90% of the weight and build back up, or a variation.</p>
+          <p className="mt-1 text-sm">No progress in 3 {weekly ? 'weeks' : 'sessions'}: try about 90% of the weight and build back up, or a variation.</p>
         )}
       </section>
 

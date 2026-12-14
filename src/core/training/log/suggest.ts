@@ -86,9 +86,10 @@ export function suggestNext(planned: PlannedExercise, history: WorkoutLog[], ctx
   const top = timed ? null : topWeight(sets);
 
   if (top !== null) {
-    if (isStalled(exercise.id, history, weeklyProgression(ctx.focus, ctx.experience, planned.slot.role))) {
+    const weekly = weeklyProgression(ctx.focus, ctx.experience, planned.slot.role);
+    if (isStalled(exercise.id, history, weekly)) {
       const w = roundForUnits(0.9 * top, ctx.units);
-      return { weightKg: w, reps: lo, kind: 'reset', note: `Stalled for 3 sessions: drop to ${formatWeight(w, ctx.units)} and build back up, or try a variation.` };
+      return { weightKg: w, reps: lo, kind: 'reset', note: `Stalled for 3 ${weekly ? 'weeks' : 'sessions'}: drop to ${formatWeight(w, ctx.units)} and build back up, or try a variation.` };
     }
     if (ctx.deload) {
       return { weightKg: roundForUnits(0.9 * top, ctx.units), reps: lo, kind: 'deload', note: 'Deload week: about 90% of your usual weight.' };

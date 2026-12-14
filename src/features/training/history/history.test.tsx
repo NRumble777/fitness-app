@@ -116,6 +116,10 @@ describe('ExercisePage stalls', () => {
     expect(screen.getByText('Stalled')).toBeInTheDocument();
     expect(screen.getByText(/No progress in 3 sessions: try about 90% of the weight and build back up, or a variation\./)).toBeInTheDocument();
   });
+  it('talks about weeks for a weekly strength lift', () => {
+    flat('hp-db-bench-press', 'strength', [0, 7, 14]);
+    expect(screen.getByText(/^No progress in 3 weeks:/)).toBeInTheDocument();
+  });
   it('does not flag a weekly strength lift repeated within one week', () => {
     flat('hp-bench-press', 'strength', [0, 0, 0]);
     expect(screen.queryByText('Stalled')).not.toBeInTheDocument();
