@@ -5,7 +5,7 @@ const NAV: { route: Route; label: string; soon?: boolean }[] = [
   { route: 'profile', label: 'Profile' },
   { route: 'nutrition', label: 'Nutrition' },
   { route: 'training', label: 'Training' },
-  { route: 'physio', label: 'Physio', soon: true },
+  { route: 'physio', label: 'Physio' },
 ];
 
 export function Layout({ route, children }: { route: Route; children: ReactNode }) {

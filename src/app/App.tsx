@@ -1,8 +1,8 @@
 import { NutritionPage } from '../features/nutrition/NutritionPage';
+import { PhysioPage } from '../features/physio/PhysioPage';
 import { ProfilePage } from '../features/profile/ProfilePage';
 import { TrainingPage } from '../features/training/TrainingPage';
 import { AppStateProvider, useAppState } from './AppState';
-import { ComingSoon } from './ComingSoon';
 import { DisclaimerModal } from './DisclaimerModal';
 import { Layout } from './Layout';
 import { StorageBanner } from './StorageBanner';
@@ -13,7 +13,7 @@ function Page({ route }: { route: Route }) {
     case 'profile': return <ProfilePage />;
     case 'nutrition': return <NutritionPage />;
     case 'training': return <TrainingPage />;
-    case 'physio': return <ComingSoon section="Physio" />;
+    case 'physio': return <PhysioPage />;
   }
 }
 
