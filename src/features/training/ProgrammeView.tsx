@@ -5,7 +5,7 @@ import { blockWeek } from '../../core/training/block';
 import { toLocalDate, weekdayIndex } from '../../core/training/dates';
 import { highlightedIndex, rollingPosition, weeklySchedule, WEEKDAYS } from '../../core/training/schedule';
 import { BODYWEIGHT_STRENGTH_NOTE } from '../../core/training/scheme';
-import { isLowImpact } from '../../core/training/select';
+import { avoidsLying, isLowImpact } from '../../core/training/select';
 import { buildSession, type SessionContext } from '../../core/training/session';
 import type { TrainingSettings } from '../../core/training/settings';
 import { getSplit } from '../../data/splits';
@@ -34,6 +34,7 @@ export function ProgrammeView({ profile, settings }: { profile: Profile; setting
     experience: profile.experience!,
     equipment: profile.equipment!,
     lowImpact: isLowImpact(profile),
+    avoidLying: avoidsLying(profile),
     sessionMinutes: settings.sessionMinutes,
     swaps: settings.swaps,
     deload: block.deload,

@@ -11,6 +11,7 @@ export interface SessionContext {
   experience: Experience;
   equipment: Equipment;
   lowImpact: boolean;
+  avoidLying: boolean;
   sessionMinutes: SessionMinutes;
   swaps: Record<string, string>;
   deload: boolean;
@@ -66,7 +67,7 @@ export function buildSession(template: SessionTemplate, ctx: SessionContext): Ge
   const warmup = buildWarmup(template.region, ctx.lowImpact, short);
   const cooldown = buildCooldown(template.region, short);
   const budget = (ctx.sessionMinutes - warmup.minutes - cooldown.minutes) * 60;
-  const selection = { equipment: ctx.equipment, experience: ctx.experience, lowImpact: ctx.lowImpact };
+  const selection = { equipment: ctx.equipment, experience: ctx.experience, lowImpact: ctx.lowImpact, avoidLying: ctx.avoidLying };
 
   const used = new Set<string>();
   const planned: PlannedExercise[] = [];

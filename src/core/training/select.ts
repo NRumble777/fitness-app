@@ -2,10 +2,13 @@ import { EXERCISES, equipmentAllows, type Exercise } from '../../data/exercises'
 import type { SlotTemplate } from '../../data/splits';
 import { bmi, type Equipment, type Experience, type Profile } from '../profile';
 
-export interface SelectionContext { equipment: Equipment; experience: Experience; lowImpact: boolean }
+export interface SelectionContext { equipment: Equipment; experience: Experience; lowImpact: boolean; avoidLying: boolean }
 
 export const isLowImpact = (p: Profile) =>
   p.age >= 60 || bmi(p.heightCm, p.weightKg) >= 35 || (p.sex === 'female' && p.pregnantOrBreastfeeding);
+
+/** Pregnant or breastfeeding: avoid exercises done lying on the back or front. */
+export const avoidsLying = (p: Profile) => p.sex === 'female' && p.pregnantOrBreastfeeding;
 
 export const slotKey = (sessionId: string, index: number) => `${sessionId}:${index}`;
 
@@ -16,7 +19,8 @@ export function candidatesFor(slot: SlotTemplate, ctx: SelectionContext): Exerci
     e.pattern === slot.pattern
     && equipmentAllows(ctx.equipment, e.equipment)
     && e.level <= maxLevel
-    && (!ctx.lowImpact || e.impact === 'low'));
+    && (!ctx.lowImpact || e.impact === 'low')
+    && (!ctx.avoidLying || !e.position));
   return [...all.filter((e) => e.role === preferred), ...all.filter((e) => e.role !== preferred)];
 }
 

@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { EXERCISES, equipmentAllows } from '../../data/exercises';
 import { profileWith } from '../../test/fixtures';
-import { candidatesFor, isLowImpact, pickExercise, slotKey, type SelectionContext } from './select';
+import { avoidsLying, candidatesFor, isLowImpact, pickExercise, slotKey, type SelectionContext } from './select';
 
-const gym: SelectionContext = { equipment: 'gym', experience: 'intermediate', lowImpact: false };
+const gym: SelectionContext = { equipment: 'gym', experience: 'intermediate', lowImpact: false, avoidLying: false };
 
 describe('isLowImpact', () => {
   it('is on for age 60+, BMI 35+ or pregnancy', () => {
@@ -57,5 +57,22 @@ describe('pickExercise', () => {
   });
   it('library order is the default order', () => {
     expect(candidates.map((e) => e.id)).toEqual(EXERCISES.filter((e) => e.pattern === 'squat' && e.level <= 3).map((e) => e.id));
+  });
+});
+
+describe('pregnancy positions', () => {
+  it('avoids lying positions for pregnant or breastfeeding users only', () => {
+    expect(avoidsLying(profileWith({ sex: 'female', pregnantOrBreastfeeding: true }))).toBe(true);
+    expect(avoidsLying(profileWith({ sex: 'female' }))).toBe(false);
+    expect(avoidsLying(profileWith({}))).toBe(false);
+  });
+  it('drops exercises done lying on the back or front', () => {
+    const ids = candidatesFor({ pattern: 'horizontal-push', role: 'main' }, { ...gym, avoidLying: true }).map((e) => e.id);
+    expect(ids).not.toContain('hp-bench-press');
+    expect(ids).not.toContain('hp-db-bench-press');
+    expect(ids).toContain('hp-machine-chest-press');
+    const glutes = candidatesFor({ pattern: 'glutes', role: 'accessory' }, { ...gym, equipment: 'bodyweight', avoidLying: true });
+    expect(glutes.length).toBeGreaterThan(0);
+    expect(glutes.every((e) => !e.position)).toBe(true);
   });
 });

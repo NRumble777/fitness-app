@@ -5,7 +5,7 @@ import { buildCooldown, buildRecovery, buildWarmup } from './mobility';
 import { buildSession, type SessionContext } from './session';
 
 const ctx: SessionContext = {
-  focus: 'hypertrophy', experience: 'intermediate', equipment: 'gym', lowImpact: false,
+  focus: 'hypertrophy', experience: 'intermediate', equipment: 'gym', lowImpact: false, avoidLying: false,
   sessionMinutes: 60, swaps: {}, deload: false,
 };
 const session = (splitId: string, i: number) => getSplit(splitId)!.sessions[i];
@@ -89,6 +89,20 @@ describe('buildSession', () => {
         const s = buildSession(t, { ...ctx, equipment, experience, lowImpact });
         expect(s.exercises.length + s.extra.length, `${split.id}/${t.id}/${equipment}/${experience}/${lowImpact}`).toBe(t.slots.length);
         if (lowImpact) expect([...s.exercises, ...s.extra].every((e) => e.exercise.impact === 'low')).toBe(true);
+      }
+    }
+  });
+});
+
+describe('pregnancy-safe sessions', () => {
+  it('never chooses back- or front-lying exercises and still fills every slot', () => {
+    for (const split of SPLITS) for (const t of split.sessions) {
+      if (t.kind !== 'training') continue;
+      for (const equipment of EQUIPMENT_LEVELS) {
+        const s = buildSession(t, { ...ctx, equipment, lowImpact: true, avoidLying: true });
+        const all = [...s.exercises, ...s.extra];
+        expect(all.length, `${split.id}/${t.id}/${equipment}`).toBe(t.slots.length);
+        expect(all.filter((e) => e.exercise.position).map((e) => e.exercise.id), `${split.id}/${t.id}/${equipment}`).toEqual([]);
       }
     }
   });

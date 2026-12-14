@@ -32,6 +32,8 @@ describe('exercise library', () => {
         expect(available.length).toBeGreaterThanOrEqual(2);
         expect(available.some((e) => e.impact === 'low')).toBe(true);
         expect(available.some((e) => e.level <= 2)).toBe(true);
+        // Pregnancy-safe: low impact and not lying on the back or front
+        expect(available.some((e) => e.impact === 'low' && !e.position)).toBe(true);
       });
     }
   }

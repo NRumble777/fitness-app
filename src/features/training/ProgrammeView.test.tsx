@@ -91,4 +91,11 @@ describe('ProgrammeView', () => {
     expect(header).toBeInTheDocument();
     expect(within(screen.getByRole('list', { name: 'Weekly schedule' })).getAllByRole('listitem')).toHaveLength(6);
   });
+
+  it('leaves out back- and front-lying exercises for pregnant users', () => {
+    setup(newSettings('full-body-3', 'hypertrophy', 60, today), { ...profile, sex: 'female', pregnantOrBreastfeeding: true, equipment: 'dumbbells' });
+    expect(screen.queryByText('Dumbbell bench press')).not.toBeInTheDocument();
+    expect(screen.queryByText('Dumbbell pullover')).not.toBeInTheDocument();
+    expect(screen.getAllByText('Push-up').length).toBeGreaterThan(0);
+  });
 });

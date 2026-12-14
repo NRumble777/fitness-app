@@ -19,12 +19,14 @@ export interface Exercise {
   harder?: string;
   /** A hold: reps are shown as seconds × 3. */
   timed?: boolean;
+  /** Done lying on the back (supine) or front (prone); avoided in pregnancy. */
+  position?: 'supine' | 'prone';
 }
 
 export const EQUIPMENT_RANK: Record<Equipment, number> = { bodyweight: 0, dumbbells: 1, gym: 2 };
 export const equipmentAllows = (user: Equipment, needed: Equipment) => EQUIPMENT_RANK[needed] <= EQUIPMENT_RANK[user];
 
-type Extra = Pick<Exercise, 'easier' | 'harder' | 'timed'>;
+type Extra = Pick<Exercise, 'easier' | 'harder' | 'timed' | 'position'>;
 const ex = (
   id: string, name: string, pattern: Pattern, role: Exercise['role'], equipment: Equipment,
   level: Exercise['level'], impact: Exercise['impact'], cues: string[], extra: Extra = {},
@@ -61,8 +63,8 @@ export const EXERCISES: readonly Exercise[] = [
   ex('lg-bw-bulgarian', 'Bulgarian split squat', 'lunge', C, 'bodyweight', 2, 'low', ['Back foot on a chair or sofa', 'Lower straight down', 'Keep the front knee over your toes', 'Drive up through the front foot'], { easier: 'lg-reverse-lunge' }),
 
   // Horizontal push
-  ex('hp-bench-press', 'Barbell bench press', 'horizontal-push', C, 'gym', 2, 'low', ['Shoulder blades squeezed, feet planted', 'Lower the bar to mid-chest', 'Elbows at about 45°', 'Press up and slightly back']),
-  ex('hp-db-bench-press', 'Dumbbell bench press', 'horizontal-push', C, 'dumbbells', 1, 'low', ['Dumbbells over your chest', 'Lower to the sides of your chest', 'Elbows at about 45°', 'Press up until arms are straight']),
+  ex('hp-bench-press', 'Barbell bench press', 'horizontal-push', C, 'gym', 2, 'low', ['Shoulder blades squeezed, feet planted', 'Lower the bar to mid-chest', 'Elbows at about 45°', 'Press up and slightly back'], { position: 'supine' }),
+  ex('hp-db-bench-press', 'Dumbbell bench press', 'horizontal-push', C, 'dumbbells', 1, 'low', ['Dumbbells over your chest', 'Lower to the sides of your chest', 'Elbows at about 45°', 'Press up until arms are straight'], { position: 'supine' }),
   ex('hp-machine-chest-press', 'Machine chest press', 'horizontal-push', C, 'gym', 1, 'low', ['Handles level with mid-chest', 'Back flat against the pad', 'Press out smoothly', 'Control the return']),
   ex('hp-incline-db-press', 'Incline dumbbell press', 'horizontal-push', C, 'dumbbells', 2, 'low', ['Bench at about 30°', 'Lower to your upper chest', 'Keep your wrists stacked', 'Press up together']),
   ex('hp-push-up', 'Push-up', 'horizontal-push', C, 'bodyweight', 1, 'low', ['Hands under shoulders, body straight', 'Lower your chest to the floor', 'Elbows at about 45°', 'Push the floor away'], { easier: 'hp-incline-push-up', harder: 'hp-deficit-push-up' }),
@@ -83,22 +85,22 @@ export const EXERCISES: readonly Exercise[] = [
   ex('hpl-barbell-row', 'Barbell bent-over row', 'horizontal-pull', C, 'gym', 2, 'low', ['Hinge forward, back flat', 'Pull the bar to your lower ribs', 'Squeeze your shoulder blades', 'Lower with control']),
   ex('hpl-seated-cable-row', 'Seated cable row', 'horizontal-pull', C, 'gym', 1, 'low', ['Sit tall, slight knee bend', 'Pull the handle to your stomach', 'Shoulders down and back', 'Let your arms straighten slowly']),
   ex('hpl-one-arm-db-row', 'One-arm dumbbell row', 'horizontal-pull', C, 'dumbbells', 1, 'low', ['Hand and knee on a bench', 'Pull the dumbbell to your hip', 'Keep your back flat', 'Lower to a full stretch']),
-  ex('hpl-chest-supported-row', 'Chest-supported dumbbell row', 'horizontal-pull', C, 'dumbbells', 1, 'low', ['Lie face down on an incline bench', 'Pull both dumbbells up', 'Squeeze your shoulder blades', 'Lower slowly']),
-  ex('hpl-table-row', 'Inverted row under a sturdy table', 'horizontal-pull', C, 'bodyweight', 2, 'low', ['Lie under a sturdy table, grip the edge', 'Body straight, heels down', 'Pull your chest to the table', 'Lower under control'], { easier: 'hpl-towel-door-row' }),
+  ex('hpl-chest-supported-row', 'Chest-supported dumbbell row', 'horizontal-pull', C, 'dumbbells', 1, 'low', ['Lie face down on an incline bench', 'Pull both dumbbells up', 'Squeeze your shoulder blades', 'Lower slowly'], { position: 'prone' }),
+  ex('hpl-table-row', 'Inverted row under a sturdy table', 'horizontal-pull', C, 'bodyweight', 2, 'low', ['Lie under a sturdy table, grip the edge', 'Body straight, heels down', 'Pull your chest to the table', 'Lower under control'], { easier: 'hpl-towel-door-row', position: 'supine' }),
   ex('hpl-towel-door-row', 'Towel door row', 'horizontal-pull', C, 'bodyweight', 1, 'low', ['Loop a towel round both handles of a closed door', 'Lean back with straight arms', 'Pull your chest to the door', 'Walk your feet in to make it harder'], { harder: 'hpl-table-row' }),
 
   // Vertical pull
   ex('vpl-lat-pulldown', 'Lat pulldown', 'vertical-pull', C, 'gym', 1, 'low', ['Grip slightly wider than shoulders', 'Pull the bar to your upper chest', 'Drive your elbows down', 'Let it rise slowly']),
   ex('vpl-assisted-pull-up', 'Assisted pull-up', 'vertical-pull', C, 'gym', 2, 'low', ['Use the machine or a band for help', 'Start from a dead hang', 'Pull your chest towards the bar', 'Lower all the way down']),
   ex('vpl-pull-up', 'Pull-up', 'vertical-pull', C, 'gym', 3, 'low', ['Start from a dead hang', 'Pull your chest to the bar', 'Avoid swinging', 'Lower all the way down']),
-  ex('vpl-db-pullover', 'Dumbbell pullover', 'vertical-pull', C, 'dumbbells', 1, 'low', ['Lie across a bench, dumbbell over your chest', 'Lower it behind your head with soft elbows', 'Feel the stretch in your lats', 'Pull it back over your chest']),
-  ex('vpl-prone-pulldown', 'Prone lat pull-down', 'vertical-pull', C, 'bodyweight', 1, 'low', ['Lie face down, arms overhead', 'Lift your chest slightly', 'Pull your elbows down to your ribs', 'Reach back overhead slowly']),
+  ex('vpl-db-pullover', 'Dumbbell pullover', 'vertical-pull', C, 'dumbbells', 1, 'low', ['Lie across a bench, dumbbell over your chest', 'Lower it behind your head with soft elbows', 'Feel the stretch in your lats', 'Pull it back over your chest'], { position: 'supine' }),
+  ex('vpl-prone-pulldown', 'Prone lat pull-down', 'vertical-pull', C, 'bodyweight', 1, 'low', ['Lie face down, arms overhead', 'Lift your chest slightly', 'Pull your elbows down to your ribs', 'Reach back overhead slowly'], { position: 'prone' }),
   ex('vpl-towel-pulldown', 'Isometric towel pulldown', 'vertical-pull', C, 'bodyweight', 1, 'low', ['Hold a towel overhead, hands wide', 'Pull the ends apart hard', 'Bring it down behind your head', 'Keep the tension all the way']),
 
   // Chest isolation
   ex('ci-cable-fly', 'Cable fly', 'chest-isolation', I, 'gym', 1, 'low', ['Slight bend in your elbows', 'Bring your hands together in front', 'Squeeze your chest', 'Open up slowly']),
   ex('ci-pec-deck', 'Pec deck', 'chest-isolation', I, 'gym', 1, 'low', ['Handles at chest height', 'Bring the pads together', 'Pause and squeeze', 'Control the return']),
-  ex('ci-db-fly', 'Dumbbell fly', 'chest-isolation', I, 'dumbbells', 1, 'low', ['Dumbbells over your chest, soft elbows', 'Open your arms wide', 'Stop at a comfortable stretch', 'Hug them back together']),
+  ex('ci-db-fly', 'Dumbbell fly', 'chest-isolation', I, 'dumbbells', 1, 'low', ['Dumbbells over your chest, soft elbows', 'Open your arms wide', 'Stop at a comfortable stretch', 'Hug them back together'], { position: 'supine' }),
   ex('ci-wide-push-up', 'Wide-hand push-up', 'chest-isolation', I, 'bodyweight', 1, 'low', ['Hands wider than your shoulders', 'Lower your chest slowly', 'Body in a straight line', 'Squeeze your chest to push up']),
   ex('ci-slow-push-up', 'Slow-lowering push-up', 'chest-isolation', I, 'bodyweight', 2, 'low', ['Take 4 seconds to lower', 'Keep your body straight', 'Pause just above the floor', 'Push up normally']),
 
@@ -106,8 +108,9 @@ export const EXERCISES: readonly Exercise[] = [
   ex('si-cable-lateral', 'Cable lateral raise', 'shoulder-isolation', I, 'gym', 1, 'low', ['Cable at your side, slight elbow bend', 'Raise out to shoulder height', 'Lead with your elbow', 'Lower slowly']),
   ex('si-db-lateral', 'Dumbbell lateral raise', 'shoulder-isolation', I, 'dumbbells', 1, 'low', ['Dumbbells at your sides', 'Raise out to shoulder height', 'Do not shrug', 'Lower slowly']),
   ex('si-reverse-fly', 'Reverse dumbbell fly', 'shoulder-isolation', I, 'dumbbells', 1, 'low', ['Hinge forward, back flat', 'Raise the dumbbells out to the sides', 'Squeeze your upper back', 'Lower under control']),
-  ex('si-prone-y', 'Prone Y raise', 'shoulder-isolation', I, 'bodyweight', 1, 'low', ['Lie face down, arms in a Y', 'Thumbs up', 'Lift your arms off the floor', 'Hold briefly and lower']),
-  ex('si-prone-t', 'Prone T raise', 'shoulder-isolation', I, 'bodyweight', 1, 'low', ['Lie face down, arms out to the sides', 'Thumbs up', 'Squeeze your shoulder blades to lift', 'Lower slowly']),
+  ex('si-prone-y', 'Prone Y raise', 'shoulder-isolation', I, 'bodyweight', 1, 'low', ['Lie face down, arms in a Y', 'Thumbs up', 'Lift your arms off the floor', 'Hold briefly and lower'], { position: 'prone' }),
+  ex('si-prone-t', 'Prone T raise', 'shoulder-isolation', I, 'bodyweight', 1, 'low', ['Lie face down, arms out to the sides', 'Thumbs up', 'Squeeze your shoulder blades to lift', 'Lower slowly'], { position: 'prone' }),
+  ex('si-bent-over-raise', 'Bent-over arm raise', 'shoulder-isolation', I, 'bodyweight', 1, 'low', ['Hinge forward with a flat back, arms hanging', 'Raise your arms out to the sides', 'Squeeze your shoulder blades together', 'Lower slowly']),
 
   // Biceps
   ex('bi-ez-curl', 'EZ-bar curl', 'biceps', I, 'gym', 1, 'low', ['Elbows by your sides', 'Curl the bar to your chest', 'Do not swing', 'Lower all the way']),
@@ -115,22 +118,23 @@ export const EXERCISES: readonly Exercise[] = [
   ex('bi-db-curl', 'Dumbbell curl', 'biceps', I, 'dumbbells', 1, 'low', ['Palms forward', 'Curl without moving your elbows', 'Squeeze at the top', 'Lower all the way']),
   ex('bi-hammer-curl', 'Hammer curl', 'biceps', I, 'dumbbells', 1, 'low', ['Palms facing each other', 'Curl up to shoulder height', 'Keep your elbows still', 'Lower slowly']),
   ex('bi-towel-curl', 'Isometric towel curl', 'biceps', I, 'bodyweight', 1, 'low', ['Stand on the middle of a towel', 'Hold both ends, elbows at 90°', 'Pull up hard against your foot', 'Hold the effort for each rep count']),
-  ex('bi-underhand-table-row', 'Underhand inverted row', 'biceps', C, 'bodyweight', 2, 'low', ['Under a sturdy table, palms facing you', 'Body straight', 'Pull with your arms, elbows close', 'Lower under control']),
+  ex('bi-underhand-table-row', 'Underhand inverted row', 'biceps', C, 'bodyweight', 2, 'low', ['Under a sturdy table, palms facing you', 'Body straight', 'Pull with your arms, elbows close', 'Lower under control'], { position: 'supine' }),
 
   // Triceps
   ex('tr-cable-pushdown', 'Cable triceps pushdown', 'triceps', I, 'gym', 1, 'low', ['Elbows pinned to your sides', 'Push down until arms are straight', 'Squeeze at the bottom', 'Let it rise slowly']),
-  ex('tr-skull-crusher', 'EZ-bar skull crusher', 'triceps', I, 'gym', 2, 'low', ['Lie on a bench, bar over your chest', 'Bend your elbows to lower behind your head', 'Keep elbows pointing up', 'Extend back up']),
+  ex('tr-skull-crusher', 'EZ-bar skull crusher', 'triceps', I, 'gym', 2, 'low', ['Lie on a bench, bar over your chest', 'Bend your elbows to lower behind your head', 'Keep elbows pointing up', 'Extend back up'], { position: 'supine' }),
   ex('tr-db-overhead', 'Dumbbell overhead triceps extension', 'triceps', I, 'dumbbells', 1, 'low', ['Hold one dumbbell overhead with both hands', 'Lower it behind your head', 'Elbows point forward', 'Extend back up']),
   ex('tr-db-kickback', 'Dumbbell kickback', 'triceps', I, 'dumbbells', 1, 'low', ['Hinge forward, upper arm by your side', 'Straighten your arm behind you', 'Squeeze the back of your arm', 'Lower slowly']),
   ex('tr-bench-dip', 'Bench dip', 'triceps', C, 'bodyweight', 1, 'low', ['Hands on a sturdy chair behind you', 'Lower by bending your elbows', 'Keep your shoulders down', 'Press back up'], { harder: 'tr-diamond-push-up' }),
   ex('tr-diamond-push-up', 'Diamond push-up', 'triceps', C, 'bodyweight', 2, 'low', ['Hands close together under your chest', 'Elbows track back', 'Lower your chest to your hands', 'Push back up'], { easier: 'tr-bench-dip' }),
 
   // Glutes
-  ex('gl-hip-thrust', 'Barbell hip thrust', 'glutes', C, 'gym', 2, 'low', ['Upper back on a bench, bar over your hips', 'Feet flat, knees at 90° at the top', 'Drive your hips up, chin tucked', 'Squeeze and lower']),
+  ex('gl-hip-thrust', 'Barbell hip thrust', 'glutes', C, 'gym', 2, 'low', ['Upper back on a bench, bar over your hips', 'Feet flat, knees at 90° at the top', 'Drive your hips up, chin tucked', 'Squeeze and lower'], { position: 'supine' }),
   ex('gl-cable-kickback', 'Cable glute kickback', 'glutes', I, 'gym', 1, 'low', ['Ankle strap on, hold the machine', 'Kick back and up', 'Do not arch your lower back', 'Return slowly']),
-  ex('gl-db-hip-thrust', 'Dumbbell hip thrust', 'glutes', C, 'dumbbells', 1, 'low', ['Upper back on a bench, dumbbell on your hips', 'Drive your hips up', 'Squeeze at the top', 'Lower under control']),
-  ex('gl-glute-bridge', 'Glute bridge', 'glutes', C, 'bodyweight', 1, 'low', ['Lie on your back, feet flat', 'Push your hips up', 'Squeeze your glutes at the top', 'Lower slowly'], { harder: 'gl-single-leg-bridge' }),
-  ex('gl-single-leg-bridge', 'Single-leg glute bridge', 'glutes', C, 'bodyweight', 2, 'low', ['One foot flat, other leg raised', 'Push your hips up', 'Keep your hips level', 'Lower slowly'], { easier: 'gl-glute-bridge' }),
+  ex('gl-db-hip-thrust', 'Dumbbell hip thrust', 'glutes', C, 'dumbbells', 1, 'low', ['Upper back on a bench, dumbbell on your hips', 'Drive your hips up', 'Squeeze at the top', 'Lower under control'], { position: 'supine' }),
+  ex('gl-glute-bridge', 'Glute bridge', 'glutes', C, 'bodyweight', 1, 'low', ['Lie on your back, feet flat', 'Push your hips up', 'Squeeze your glutes at the top', 'Lower slowly'], { harder: 'gl-single-leg-bridge', position: 'supine' }),
+  ex('gl-standing-kickback', 'Standing glute kickback', 'glutes', I, 'bodyweight', 1, 'low', ['Hold a chair for balance', 'Kick one leg back, knee slightly bent', 'Squeeze your glute without arching your back', 'Return slowly, then swap sides']),
+  ex('gl-single-leg-bridge', 'Single-leg glute bridge', 'glutes', C, 'bodyweight', 2, 'low', ['One foot flat, other leg raised', 'Push your hips up', 'Keep your hips level', 'Lower slowly'], { easier: 'gl-glute-bridge', position: 'supine' }),
 
   // Calves
   ex('ca-machine-calf-raise', 'Standing calf raise machine', 'calves', I, 'gym', 1, 'low', ['Balls of your feet on the edge', 'Lower your heels for a stretch', 'Rise as high as you can', 'Pause at the top']),
@@ -142,8 +146,9 @@ export const EXERCISES: readonly Exercise[] = [
   ex('co-cable-crunch', 'Cable crunch', 'core', I, 'gym', 1, 'low', ['Kneel facing the cable, rope by your head', 'Curl your ribs towards your hips', 'Keep your hips still', 'Return slowly']),
   ex('co-hanging-knee-raise', 'Hanging knee raise', 'core', I, 'gym', 2, 'low', ['Hang from a bar', 'Lift your knees to your chest', 'Avoid swinging', 'Lower slowly']),
   ex('co-suitcase-carry', 'Suitcase carry', 'core', C, 'dumbbells', 1, 'low', ['Heavy dumbbell in one hand', 'Walk tall without leaning', 'Brace your core', 'Swap hands each set']),
-  ex('co-plank', 'Plank', 'core', I, 'bodyweight', 1, 'low', ['Forearms under shoulders', 'Body in a straight line', 'Squeeze your glutes', 'Breathe steadily'], { timed: true }),
-  ex('co-dead-bug', 'Dead bug', 'core', I, 'bodyweight', 1, 'low', ['Lie on your back, arms up, knees at 90°', 'Lower the opposite arm and leg', 'Keep your lower back on the floor', 'Alternate sides']),
+  ex('co-plank', 'Plank', 'core', I, 'bodyweight', 1, 'low', ['Forearms under shoulders', 'Body in a straight line', 'Squeeze your glutes', 'Breathe steadily'], { timed: true, position: 'prone' }),
+  ex('co-dead-bug', 'Dead bug', 'core', I, 'bodyweight', 1, 'low', ['Lie on your back, arms up, knees at 90°', 'Lower the opposite arm and leg', 'Keep your lower back on the floor', 'Alternate sides'], { position: 'supine' }),
+  ex('co-bird-dog', 'Bird-dog', 'core', I, 'bodyweight', 1, 'low', ['On hands and knees', 'Reach one arm forward and the opposite leg back', 'Keep your hips level', 'Return and swap sides']),
   ex('co-side-plank', 'Side plank', 'core', I, 'bodyweight', 2, 'low', ['Elbow under your shoulder', 'Lift your hips into a straight line', 'Do not let them sag', 'Hold both sides'], { timed: true }),
 
   // Conditioning
