@@ -30,7 +30,7 @@ describe('AppShell', () => {
     expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
   });
 
-  it.each(['profile', 'nutrition', 'training', 'physio'])('keeps the medical caveat on the %s screen', async (route) => {
+  it.each(['profile', 'nutrition', 'training', 'physio'])('keeps the medical caveat on the %s screen', (route) => {
     window.location.hash = `/${route}`;
     renderWithStorage(<AppShell />, { disclaimerAcknowledged: true });
     expect(screen.getByRole('contentinfo')).toHaveTextContent(
