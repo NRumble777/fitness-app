@@ -71,9 +71,9 @@ export function LineChart({ title, points, valueHeader, xHeader = 'Date' }: {
     <figure className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
       <figcaption className="font-semibold">{title}</figcaption>
       {asTable ? <DataTable points={points} valueHeader={valueHeader} xHeader={xHeader} /> : (
-        <div className="relative mt-2">
+        <div className="relative mx-auto mt-2 max-w-sm">
           <svg
-            viewBox={`0 0 ${W} ${H}`} className="h-auto w-full touch-none focus:outline-2 focus:outline-emerald-700"
+            viewBox={`0 0 ${W} ${H}`} className="h-auto w-full touch-pan-y focus:outline-2 focus:outline-emerald-700"
             role="img" aria-label={summary} tabIndex={0}
             onPointerMove={onPointer} onPointerDown={onPointer} onPointerLeave={() => setActive(null)}
             onKeyDown={onKeyDown} onBlur={() => setActive(null)}

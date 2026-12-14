@@ -14,9 +14,15 @@ const points = [
 describe('scale', () => {
   it('makes nice ticks', () => {
     expect(niceTicks(0, 14, 4, true)).toEqual([0, 5, 10, 15]);
-    expect(niceTicks(62.5, 81.3)).toEqual([60, 65, 70, 75, 80, 85]);
+    expect(niceTicks(62.5, 81.3)).toEqual([60, 70, 80, 90]);
     expect(niceTicks(0, 0.4, 4, true)).toEqual([0, 1]);
     expect(niceTicks(80, 80).length).toBeGreaterThan(1);
+  });
+  it('never makes more than 5 ticks', () => {
+    for (const [lo, hi] of [[0.9, 4.1], [62.5, 81.3], [1, 99], [0, 14], [17, 23], [100, 1234]]) {
+      expect(niceTicks(lo, hi).length, `${lo}-${hi}`).toBeLessThanOrEqual(5);
+      expect(niceTicks(lo, hi, 4, true).length, `${lo}-${hi} int`).toBeLessThanOrEqual(5);
+    }
   });
   it('labels the first, last and two middle points', () => {
     expect(labelIndexes(3)).toEqual([0, 1, 2]);
@@ -29,6 +35,13 @@ describe('LineChart', () => {
     const { container } = render(<LineChart title="Estimated 1-rep max (kg)" points={points} valueHeader="kg" />);
     expect(container.querySelectorAll('circle[data-point]')).toHaveLength(3);
     expect(screen.getByRole('img', { name: /3 points from 1 Dec to 15 Dec/ })).toBeInTheDocument();
+  });
+  it('lets the page scroll on touch and stays a readable size on wide screens', () => {
+    render(<LineChart title="Best reps" points={points} valueHeader="Reps" />);
+    const svg = screen.getByRole('img');
+    expect(svg).toHaveClass('touch-pan-y');
+    expect(svg).not.toHaveClass('touch-none');
+    expect(svg.parentElement).toHaveClass('max-w-sm');
   });
   it('moves the tooltip with the keyboard and announces it', async () => {
     render(<LineChart title="Best reps" points={points} valueHeader="Reps" />);
@@ -54,6 +67,10 @@ describe('BarChart', () => {
   it('draws a bar for each non-zero week', () => {
     const { container } = render(<BarChart title="Completed sets per week" points={weeks} valueHeader="Sets" xHeader="Week of" />);
     expect(container.querySelectorAll('path[data-bar]')).toHaveLength(2);
+  });
+  it('stays a readable size on wide screens', () => {
+    render(<BarChart title="Completed sets per week" points={weeks} valueHeader="Sets" xHeader="Week of" />);
+    expect(screen.getByRole('img').parentElement).toHaveClass('max-w-sm');
   });
   it('announces the focused bar', async () => {
     render(<BarChart title="Completed sets per week" points={weeks} valueHeader="Sets" xHeader="Week of" />);
