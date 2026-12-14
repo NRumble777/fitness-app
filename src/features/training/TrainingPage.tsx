@@ -31,15 +31,22 @@ function TrainingHome({ profile, settings }: { profile: Profile; settings: Train
   const [summary, setSummary] = useState<FinishedSummary | null>(null);
   const [place, setPlace] = useState<WorkoutPlace>(START_PLACE);
   const resume = useRef<HTMLButtonElement>(null);
+  const programmeTab = useRef<HTMLButtonElement>(null);
   const focusResume = useRef(false);
   const active = data.activeWorkout !== null;
   useEffect(() => {
-    if (minimised && focusResume.current) resume.current?.focus();
+    // After Minimise, focus Resume; after a discard there is nothing to resume, so focus the Programme tab.
+    if (minimised && focusResume.current) (resume.current ?? programmeTab.current)?.focus();
     focusResume.current = false;
   }, [minimised]);
   const minimise = () => {
     focusResume.current = true;
     setMinimised(true);
+  };
+  const resumeWorkout = () => {
+    // A rest that ran out while minimised is over; don't announce it again.
+    setPlace((p) => (p.restEndsAt !== null && p.restEndsAt <= Date.now() ? { ...p, restEndsAt: null } : p));
+    setMinimised(false);
   };
   const started = () => {
     setPlace(START_PLACE);
@@ -64,7 +71,7 @@ function TrainingHome({ profile, settings }: { profile: Profile; settings: Train
     return (
       <ExercisePage
         exerciseId={view.id} profile={profile} settings={settings}
-        onBack={() => { if (view.back === 'workout') setMinimised(false); setView({ kind: 'tabs' }); }}
+        onBack={() => { if (view.back === 'workout') resumeWorkout(); setView({ kind: 'tabs' }); }}
       />
     );
   }
@@ -78,17 +85,17 @@ function TrainingHome({ profile, settings }: { profile: Profile; settings: Train
       {active && (
         <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg bg-emerald-100 px-4 py-2 text-emerald-950">
           <span>Workout in progress</span>
-          <button ref={resume} type="button" onClick={() => setMinimised(false)} className="min-h-11 rounded-lg border border-emerald-900 px-3">Resume</button>
+          <button ref={resume} type="button" onClick={resumeWorkout} className="min-h-11 rounded-lg border border-emerald-900 px-3">Resume</button>
         </div>
       )}
       <div role="group" aria-label="Training view" className="inline-flex rounded-lg border border-slate-300 dark:border-slate-700">
-        <button type="button" aria-pressed={tab === 'programme'} onClick={() => setTab('programme')} className={toggle}>Programme</button>
+        <button ref={programmeTab} type="button" aria-pressed={tab === 'programme'} onClick={() => setTab('programme')} className={toggle}>Programme</button>
         <button type="button" aria-pressed={tab === 'history'} onClick={() => setTab('history')} className={toggle}>History</button>
       </div>
       {tab === 'programme' ? (
         <ProgrammeView
           profile={profile} settings={settings} workoutActive={active}
-          onStarted={started} onResume={() => setMinimised(false)} onOpenExercise={openExercise}
+          onStarted={started} onResume={resumeWorkout} onOpenExercise={openExercise}
         />
       ) : (
         <HistoryView

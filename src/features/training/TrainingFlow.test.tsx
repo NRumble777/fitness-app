@@ -66,6 +66,30 @@ describe('Training tab with logging', () => {
     expect(await screen.findByRole('heading', { name: 'Workout saved' })).toHaveFocus();
   });
 
+  it('moves focus to the Programme tab after discarding a workout', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    setup();
+    await userEvent.click(screen.getByRole('button', { name: 'Start workout (Full body A)' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Discard workout' }));
+    expect(screen.getByRole('button', { name: 'Programme' })).toHaveFocus();
+  });
+
+  it('drops a rest timer that ran out while minimised', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      setup();
+      await userEvent.click(screen.getByRole('button', { name: 'Start workout (Full body A)' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Set 1 done' }));
+      expect(screen.getByRole('timer')).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Minimise' }));
+      vi.setSystemTime(Date.now() + 10 * 60 * 1000);
+      await userEvent.click(screen.getByRole('button', { name: 'Resume' }));
+      expect(screen.queryByRole('timer')).not.toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('reopens a workout that was in progress', async () => {
     const { storage } = setup();
     await userEvent.click(screen.getByRole('button', { name: 'Start workout (Full body A)' }));
