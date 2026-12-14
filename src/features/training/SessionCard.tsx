@@ -5,7 +5,7 @@ import { ExerciseItem } from './ExerciseItem';
 function Drills({ title, items }: { title: string; items: DrillItem[] }) {
   return (
     <div className="mt-3">
-      <h4 className="font-semibold">{title}</h4>
+      <h3 className="font-semibold">{title}</h3>
       <ul className="mt-1 space-y-1 text-sm">
         {items.map(({ drill, dose }) => (
           <li key={drill.id}><span className="font-medium">{drill.name}</span>, {dose}. {drill.cue}</li>
@@ -48,13 +48,13 @@ export function SessionCard({ session, title, open, onSwap, onStart, startLabel 
           )}
           <Drills title="Warm-up" items={session.warmup} />
           {session.rampUp && <p className="mt-2 text-sm">{session.rampUp}</p>}
-          <h4 className="mt-4 font-semibold">Exercises</h4>
+          <h3 className="mt-4 font-semibold">Exercises</h3>
           <ol className="mt-2 space-y-3">
             {session.exercises.map((p) => <ExerciseItem key={p.key} planned={p} onSwap={onSwap} onHistory={onHistory} />)}
           </ol>
           {session.extra.length > 0 && (
             <>
-              <h4 className="mt-4 font-semibold">If you have extra time</h4>
+              <h3 className="mt-4 font-semibold">If you have extra time</h3>
               <ol className="mt-2 space-y-3">
                 {session.extra.map((p) => <ExerciseItem key={p.key} planned={p} onSwap={onSwap} onHistory={onHistory} />)}
               </ol>

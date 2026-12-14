@@ -109,11 +109,17 @@ export function ProgrammeView({ profile, settings, workoutActive, onStarted, onR
         <h2 id="schedule-title" className="text-lg font-semibold">Schedule</h2>
         {weekly ? (
           <ol aria-label="Weekly schedule" className="mt-2 space-y-1 text-sm">
-            {weekly.map((e, i) => (
-              <li key={e.session.id} aria-current={i === highlight ? 'date' : undefined} className="aria-[current=date]:font-semibold">
-                {WEEKDAYS[e.weekday]} · {e.session.name}
-              </li>
-            ))}
+            {weekly.map((e, i) => {
+              const isToday = e.weekday === weekdayIndex(today);
+              return (
+                <li key={e.session.id} aria-current={i === highlight && isToday ? 'date' : undefined} className={i === highlight ? 'font-semibold' : undefined}>
+                  {WEEKDAYS[e.weekday]} · {e.session.name}
+                  {i === highlight && (
+                    <span className="ml-2 rounded bg-emerald-100 px-2 py-0.5 text-xs text-emerald-900">{isToday ? 'Today' : 'Next'}</span>
+                  )}
+                </li>
+              );
+            })}
           </ol>
         ) : (
           <div className="mt-2">

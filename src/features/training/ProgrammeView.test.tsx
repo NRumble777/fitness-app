@@ -27,6 +27,31 @@ describe('ProgrammeView', () => {
     expect(screen.getByText('Plateau guide')).toBeInTheDocument();
   });
 
+  it('marks today\'s session as today and an upcoming one as next', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(2026, 11, 14, 9)); // Monday
+      const { unmount } = setup(newSettings('full-body-3', 'hypertrophy', 60, '2026-12-14'));
+      const monday = within(screen.getByRole('list', { name: 'Weekly schedule' })).getAllByRole('listitem')[0];
+      expect(monday).toHaveAttribute('aria-current', 'date');
+      expect(monday).toHaveTextContent('Today');
+      unmount();
+      vi.setSystemTime(new Date(2026, 11, 15, 9)); // Tuesday
+      setup(newSettings('full-body-3', 'hypertrophy', 60, '2026-12-14'));
+      const items = within(screen.getByRole('list', { name: 'Weekly schedule' })).getAllByRole('listitem');
+      expect(items.some((li) => li.hasAttribute('aria-current'))).toBe(false);
+      expect(items[1]).toHaveTextContent(/Wednesday · Full body B.*Next/);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('nests session headings one level below the section', () => {
+    setup(newSettings('full-body-3', 'hypertrophy', 60, today));
+    expect(screen.queryAllByRole('heading', { level: 4 })).toHaveLength(0);
+    expect(screen.getAllByRole('heading', { level: 3, name: 'Exercises' }).length).toBe(3);
+  });
+
   it('shows the deload week', () => {
     setup(newSettings('full-body-3', 'hypertrophy', 60, addDays(today, -30)));
     expect(screen.getByText('Deload week')).toBeInTheDocument();
