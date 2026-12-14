@@ -1,7 +1,6 @@
-import { getExercise } from '../../../data/exercises';
 import type { Experience, Units } from '../../profile';
 import { addDays, weekdayIndex } from '../dates';
-import { maxLevelFor } from '../select';
+import { harderFor } from '../select';
 import type { PlannedExercise } from '../session';
 import type { TrainingFocus } from '../settings';
 import type { LoggedExercise, LoggedSet, WorkoutLog } from './types';
@@ -113,8 +112,8 @@ export function suggestNext(planned: PlannedExercise, history: WorkoutLog[], ctx
 
   // Bodyweight or timed
   const best = Math.max(...sets.map((s) => s.reps));
-  const harder = exercise.harder ? getExercise(exercise.harder) : undefined;
-  if (harder && harder.level <= maxLevelFor(ctx.experience) && sets.length >= scheme.sets && sets.every((s) => s.reps >= hi)) {
+  const harder = harderFor(exercise, ctx.experience);
+  if (harder && sets.length >= scheme.sets && sets.every((s) => s.reps >= hi)) {
     return { weightKg: null, reps: hi, kind: 'harder', note: `Ready for ${harder.name}: try it next time.` };
   }
   const reps = Math.min(best + 1, hi);
