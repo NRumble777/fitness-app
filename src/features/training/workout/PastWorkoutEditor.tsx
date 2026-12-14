@@ -27,7 +27,9 @@ export function PastWorkoutEditor({ profile, settings, existing, onClose }: {
     const template = split.sessions.find((s) => s.id === sessionId)!;
     const deload = blockWeek(settings.startDate, date, profile.experience!).deload;
     const session = buildSession(template, sessionContextFor(profile, settings, deload));
-    return buildWorkout(session, split.id, history, suggestContextFor(profile, settings, date, deload), date);
+    // Suggest from what had been done by that date, not from later workouts.
+    const before = history.filter((w) => w.date <= date);
+    return buildWorkout(session, split.id, before, suggestContextFor(profile, settings, date, deload), date);
   };
 
   const [date, setDate] = useState(existing?.date ?? today);

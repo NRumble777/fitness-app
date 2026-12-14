@@ -28,6 +28,17 @@ const firstCard = () => screen.getAllByRole('article')[0];
 afterEach(() => vi.restoreAllMocks());
 
 describe('PastWorkoutEditor', () => {
+  it('pre-fills only from workouts on or before the chosen date', async () => {
+    const at = (id: string, date: string, weightKg: number): WorkoutLog => ({
+      ...existing, id, date, exercises: [{ ...existing.exercises[0], sets: [10, 10, 10].map((reps) => ({ weightKg, reps, done: true })) }],
+    });
+    setup(null, [at('early', '2026-11-20', 60), at('late', addDays(today, -1), 90)]);
+    fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2026-11-25' } });
+    const weight = screen.getByLabelText('Barbell bench press: Set 1 weight (kg)') as HTMLInputElement;
+    expect(Number(weight.value)).toBeGreaterThan(0);
+    expect(Number(weight.value)).toBeLessThan(80);
+  });
+
   it('gives every set field and button a unique name that includes the exercise', () => {
     setup(null);
     const names = [...screen.getAllByRole('spinbutton'), ...screen.getAllByRole('button', { name: /done$/ })]
