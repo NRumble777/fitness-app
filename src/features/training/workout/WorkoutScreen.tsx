@@ -15,14 +15,11 @@ import { sessionContextFor, suggestContextFor } from '../context';
 import { countOf, formatBest, mmss } from '../format';
 import { ExerciseLogCard } from './ExerciseLogCard';
 import { RestTimer } from './RestTimer';
+import { START_PLACE, type WorkoutPlace } from './place';
 import type { FinishedSummary } from './WorkoutSummary';
 
 const btn = 'min-h-11 rounded-lg border border-slate-300 px-4 dark:border-slate-700';
 const nameOf = (id: string) => getExercise(id)?.name ?? 'Unknown exercise';
-
-/** Where the user is in a workout; kept by the parent so minimising doesn't lose it. */
-export interface WorkoutPlace { current: number; restEndsAt: number | null }
-export const START_PLACE: WorkoutPlace = { current: 0, restEndsAt: null };
 
 export function WorkoutScreen({ profile, settings, onMinimise, onFinished, onOpenExercise, place: heldPlace, onPlaceChange }: {
   profile: Profile;

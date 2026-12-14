@@ -11,7 +11,8 @@ import { ProgrammeView } from './ProgrammeView';
 import { TrainingDetailsCard } from './TrainingDetailsCard';
 import { TrainingNotices } from './TrainingNotices';
 import { PastWorkoutEditor } from './workout/PastWorkoutEditor';
-import { START_PLACE, WorkoutScreen, type WorkoutPlace } from './workout/WorkoutScreen';
+import { START_PLACE, type WorkoutPlace } from './workout/place';
+import { WorkoutScreen } from './workout/WorkoutScreen';
 import { WorkoutSummary, type FinishedSummary } from './workout/WorkoutSummary';
 
 const link = 'mt-4 inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-4 font-semibold text-white hover:bg-emerald-800';
