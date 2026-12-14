@@ -42,6 +42,11 @@ describe('HistoryView', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Show more' }));
     expect(screen.getAllByRole('group')).toHaveLength(25);
   });
+  it('says "1 set" for a single set', () => {
+    renderHistory([w(1, [10])]);
+    expect(screen.getAllByRole('group')[0]).toHaveTextContent('Push A · 52 min · 1 set');
+    expect(screen.getAllByRole('group')[0]).not.toHaveTextContent('1 sets');
+  });
   it('edits, deletes and opens exercises', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     const { storage, onEdit, onOpenExercise, onLogPast } = renderHistory([w(1, [10]), w(3, [9])]);

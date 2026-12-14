@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LoggedExercise } from '../../core/training/log/types';
 import { fromDisplay } from '../../core/training/log/units';
-import { formatBest, formatSets, longDate, mmss, shortDate } from './format';
+import { countOf, formatBest, formatSets, longDate, mmss, shortDate } from './format';
 
 const ex = (sets: [number | null, number][], target: Partial<LoggedExercise['target']> = {}): LoggedExercise => ({
   exerciseId: 'hp-bench-press', slotKey: 'x:0', role: 'main', supersetWith: null,
@@ -10,6 +10,12 @@ const ex = (sets: [number | null, number][], target: Partial<LoggedExercise['tar
 });
 
 describe('format', () => {
+  it('counts with the right plural', () => {
+    expect(countOf(1, 'set')).toBe('1 set');
+    expect(countOf(0, 'set')).toBe('0 sets');
+    expect(countOf(3, 'set')).toBe('3 sets');
+  });
+
   it('formats dates and timers', () => {
     expect(shortDate('2026-12-07')).toBe('7 Dec');
     expect(longDate('2026-12-14')).toBe('Mon 14 Dec');

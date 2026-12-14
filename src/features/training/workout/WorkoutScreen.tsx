@@ -12,7 +12,7 @@ import type { TrainingSettings } from '../../../core/training/settings';
 import { getExercise } from '../../../data/exercises';
 import { getSplit } from '../../../data/splits';
 import { sessionContextFor, suggestContextFor } from '../context';
-import { formatBest, mmss } from '../format';
+import { countOf, formatBest, mmss } from '../format';
 import { ExerciseLogCard } from './ExerciseLogCard';
 import { RestTimer } from './RestTimer';
 import type { FinishedSummary } from './WorkoutSummary';
@@ -86,7 +86,7 @@ export function WorkoutScreen({ profile, settings, onMinimise, onFinished, onOpe
       return;
     }
     const undone = active.exercises.reduce((n, e) => n + e.sets.filter((s) => !s.done).length, 0);
-    if (undone > 0 && !window.confirm(`${undone} sets not ticked. Finish anyway?`)) return;
+    if (undone > 0 && !window.confirm(`${countOf(undone, 'set')} not ticked. Finish anyway?`)) return;
     const prior = data.workouts;
     const bests = newBests(log, prior).map((b) => `${nameOf(b.exerciseId)}: ${formatBest(b.set, profile.units, b.kind)}`);
     const after = [log, ...prior];

@@ -7,6 +7,7 @@ const asDate = (date: string) => new Date(`${date}T00:00:00`);
 export const shortDate = (date: string) => asDate(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 export const longDate = (date: string) =>
   asDate(date).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '');
+export const countOf = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 export const mmss = (sec: number) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
 
 export function formatSets(ex: LoggedExercise, units: Units): string {

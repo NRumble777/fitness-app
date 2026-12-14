@@ -7,7 +7,7 @@ import type { WorkoutLog } from '../../../core/training/log/types';
 import { getExercise } from '../../../data/exercises';
 import { getSplit } from '../../../data/splits';
 import { BarChart } from '../charts/BarChart';
-import { formatSets, longDate, shortDate } from '../format';
+import { countOf, formatSets, longDate, shortDate } from '../format';
 
 const btn = 'min-h-11 rounded-lg border border-slate-300 px-3 text-sm dark:border-slate-700';
 const PAGE = 20;
@@ -23,7 +23,7 @@ export function HistoryView({ profile, onOpenExercise, onLogPast, onEdit }: {
   const [shown, setShown] = useState(PAGE);
   const today = toLocalDate(new Date());
   const points = weeklySets(data.workouts, today).map((wk) => ({
-    label: shortDate(wk.weekStart), value: wk.sets, tooltip: `Week of ${shortDate(wk.weekStart)} · ${wk.sets} sets`,
+    label: shortDate(wk.weekStart), value: wk.sets, tooltip: `Week of ${shortDate(wk.weekStart)} · ${countOf(wk.sets, 'set')}`,
   }));
   const logged = [...new Set(data.workouts.flatMap((w) => w.exercises.map((e) => e.exerciseId)))]
     .sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
@@ -45,7 +45,7 @@ export function HistoryView({ profile, onOpenExercise, onLogPast, onEdit }: {
           <ol className="mt-2 space-y-2">
             {data.workouts.slice(0, shown).map((w) => {
               const sets = w.exercises.reduce((n, e) => n + e.sets.length, 0);
-              const parts = [longDate(w.date), sessionName(w), w.durationMin === null ? null : `${w.durationMin} min`, `${sets} sets`].filter(Boolean);
+              const parts = [longDate(w.date), sessionName(w), w.durationMin === null ? null : `${w.durationMin} min`, countOf(sets, 'set')].filter(Boolean);
               return (
                 <li key={w.id}>
                   <details role="group" className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">

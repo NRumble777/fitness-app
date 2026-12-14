@@ -1,10 +1,11 @@
+import { countOf } from '../format';
 export interface FinishedSummary { durationMin: number; sets: number; bests: string[]; stalled: string[] }
 
 export function WorkoutSummary({ summary, onDone }: { summary: FinishedSummary; onDone: () => void }) {
   return (
     <section aria-labelledby="summary-title" className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
       <h2 id="summary-title" className="text-lg font-semibold">Workout saved</h2>
-      <p className="mt-1">{summary.durationMin} min · {summary.sets} sets</p>
+      <p className="mt-1">{summary.durationMin} min · {countOf(summary.sets, 'set')}</p>
       {summary.bests.length > 0 && (
         <>
           <h3 className="mt-4 font-semibold">New bests</h3>
