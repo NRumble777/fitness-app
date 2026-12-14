@@ -97,6 +97,15 @@ describe('WorkoutScreen', () => {
     await waitFor(() => expect(stored(storage).activeWorkout?.exercises[0].sets[0].weightKg).toBe(Number(typed)));
   });
 
+  it('leaves a cleared reps field empty so retyping works', async () => {
+    setup();
+    const reps = screen.getByLabelText('Set 1 reps');
+    await userEvent.clear(reps);
+    expect(reps).toHaveDisplayValue('');
+    await userEvent.type(reps, '8');
+    expect(reps).toHaveDisplayValue('8');
+  });
+
   it('clamps weights and reps to sensible limits', async () => {
     const { storage } = setup();
     await userEvent.type(screen.getByLabelText('Set 1 weight (kg)'), '-20');

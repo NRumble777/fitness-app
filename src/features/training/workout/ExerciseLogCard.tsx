@@ -98,7 +98,7 @@ export function ExerciseLogCard({ logged, index, units, history, suggestion, pla
             {bodyweight && <span className="text-sm text-slate-600 dark:text-slate-400">Bodyweight</span>}
             {!interval && (
               <NumberInput
-                label={`Set ${i + 1} ${timed ? 'seconds' : 'reps'}`} step={1} value={s.reps} normalise={(n) => clamp(Math.round(n), MAX_REPS)}
+                label={`Set ${i + 1} ${timed ? 'seconds' : 'reps'}`} step={1} value={s.reps} emptyValue={0} normalise={(n) => clamp(Math.round(n), MAX_REPS)}
                 onChange={(n) => setSet(i, { reps: n === null ? 0 : clamp(Math.round(n), MAX_REPS) })}
               />
             )}
