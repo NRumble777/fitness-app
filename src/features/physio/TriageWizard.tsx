@@ -9,6 +9,8 @@ import {
 } from '../../data/triage';
 
 const TOTAL = 12;
+/** Taps this soon after a step appears are ignored, so a double tap can't answer the next question unseen. */
+export const CHOICE_GUARD_MS = 350;
 const option = 'flex min-h-11 w-full items-center rounded-lg border border-slate-300 px-4 py-2 text-left aria-checked:border-emerald-700 aria-checked:bg-emerald-50 dark:border-slate-700 dark:aria-checked:bg-emerald-950';
 const btn = 'min-h-11 rounded-lg border border-slate-300 px-4 dark:border-slate-700';
 
@@ -55,7 +57,15 @@ export function TriageWizard({ onComplete, onCancel }: { onComplete: (check: Phy
   const [specific, setSpecific] = useState<Ticks>(empty);
   const [answers, setAnswers] = useState<Partial<Answers>>({});
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { heading.current?.focus(); }, [step]);
+  const shownAt = useRef(Date.now());
+  useEffect(() => {
+    shownAt.current = Date.now();
+    heading.current?.focus();
+  }, [step]);
+  const guard = (fn: (v: string | number) => void) => (v: string | number) => {
+    if (Date.now() - shownAt.current < CHOICE_GUARD_MS) return;
+    fn(v);
+  };
 
   function finish(chosen: Area | 'head-chest-stomach', signs: string[], given: Partial<Answers>, headSevere = false) {
     const result = triage(chosen, signs, given, headSevere);
@@ -76,13 +86,13 @@ export function TriageWizard({ onComplete, onCancel }: { onComplete: (check: Phy
   let body;
   if (step === 0) {
     const options = [...AREAS.map((a) => ({ value: a, label: AREA_LABELS[a] })), { value: 'head-chest-stomach', label: HEAD_LABEL }];
-    body = <>{title("Where's the problem?")}<Choices labelledBy="step-title" options={options} value={area} onChoose={chooseArea} /></>;
+    body = <>{title("Where's the problem?")}<Choices key={step} labelledBy="step-title" options={options} value={area} onChoose={guard(chooseArea)} /></>;
   } else if (area === 'head-chest-stomach') {
     body = (
       <>
         {title('Is it severe, or are you struggling to breathe?')}
-        <Choices labelledBy="step-title" options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }]} value={null}
-          onChoose={(v) => finish('head-chest-stomach', [], {}, v === 'yes')} />
+        <Choices key={step} labelledBy="step-title" options={[{ value: 'yes', label: 'Yes' }, { value: 'no', label: 'No' }]} value={null}
+          onChoose={guard((v) => finish('head-chest-stomach', [], {}, v === 'yes'))} />
       </>
     );
   } else if (area && (step === 1 || step === 2)) {
@@ -111,12 +121,12 @@ export function TriageWizard({ onComplete, onCancel }: { onComplete: (check: Phy
     body = (
       <>
         {title(q.text)}
-        <Choices labelledBy="step-title" options={q.options} value={answers[q.key]} onChoose={(v) => {
+        <Choices key={step} labelledBy="step-title" options={q.options} value={answers[q.key]} onChoose={guard((v) => {
           const next = { ...answers, [q.key]: v };
           setAnswers(next);
           if (step - 3 === questions.length - 1) finish(area, [], next);
           else setStep(step + 1);
-        }} />
+        })} />
       </>
     );
   }

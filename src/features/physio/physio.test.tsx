@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { act } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { addDays, toLocalDate } from '../../core/training/dates';
@@ -8,7 +9,11 @@ import { PhysioPage } from './PhysioPage';
 
 const today = toLocalDate(new Date());
 const setup = (extra = {}) => renderWithStorage(<PhysioPage />, { disclaimerAcknowledged: true, profile: baseProfile, ...extra });
-const choose = (name: string | RegExp) => userEvent.click(screen.getByRole('radio', { name }));
+// Answers are ignored for a moment after each step appears (double-tap guard), so step past it first.
+const choose = async (name: string | RegExp) => {
+  act(() => { vi.advanceTimersByTime(400); });
+  await userEvent.click(screen.getByRole('radio', { name }));
+};
 const none = async () => {
   await userEvent.click(screen.getByLabelText('None of these'));
   await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
@@ -25,7 +30,13 @@ async function answerAll(pain = '3') {
   await choose('No');
 }
 
-afterEach(() => vi.restoreAllMocks());
+beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 describe('Physio home', () => {
   it('introduces the check with an emergency link', () => {
@@ -155,3 +166,42 @@ describe('Saved checks and go easy on the home screen', () => {
     await waitFor(() => expect(stored(storage).goEasy.filter((g) => g.area === 'knee')).toEqual([]));
   });
 });
+
+describe('Triage safety and focus', () => {
+  it('answers only one question when an answer is double-tapped', async () => {
+    setup();
+    await userEvent.click(screen.getByRole('button', { name: 'Start check' }));
+    await choose('Knee');
+    await none();
+    await none();
+    for (const a of ['Gradually', '2 days to 2 weeks ago', '3', 'Getting better', 'None', 'Yes']) await choose(a);
+    expect(screen.getByRole('heading', { name: 'Pain at night or at rest?' })).toBeInTheDocument();
+    act(() => { vi.advanceTimersByTime(400); });
+    await userEvent.dblClick(screen.getByRole('radio', { name: 'No' }));
+    expect(screen.getByRole('heading', { name: 'Pins and needles or numbness?' })).toBeInTheDocument();
+  });
+
+  it('links to an urgent treatment centre finder and 111 on an A&E result', async () => {
+    setup();
+    await userEvent.click(screen.getByRole('button', { name: 'Start check' }));
+    await choose('Lower back');
+    await none();
+    await userEvent.click(screen.getByLabelText('Numbness or tingling around your genitals or bottom'));
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    const alert = screen.getByRole('alert');
+    expect(within(alert).getByRole('link', { name: 'Find an urgent treatment centre' }))
+      .toHaveAttribute('href', 'https://www.nhs.uk/service-search/find-an-urgent-treatment-centre');
+    expect(within(alert).getByRole('link', { name: 'Call 111' })).toHaveAttribute('href', 'tel:111');
+  });
+
+  it('moves focus to the result heading', async () => {
+    setup();
+    await userEvent.click(screen.getByRole('button', { name: 'Start check' }));
+    await choose('Knee');
+    await none();
+    await none();
+    await answerAll();
+    expect(screen.getByRole('heading', { name: 'This sounds like something you can look after yourself for now' })).toHaveFocus();
+  });
+});
+

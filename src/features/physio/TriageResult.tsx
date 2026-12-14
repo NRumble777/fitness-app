@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useAppState } from '../../app/AppState';
 import { activeGoEasy, upsertGoEasy } from '../../core/physio/goEasy';
 import type { PhysioCheck } from '../../core/physio/types';
@@ -25,6 +26,8 @@ function Advice({ check }: { check: PhysioCheck }) {
 
 export function TriageResult({ check, onAgain, onDone }: { check: PhysioCheck; onAgain: () => void; onDone: () => void }) {
   const { data, dispatch } = useAppState();
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus(); }, []);
   const today = toLocalDate(new Date());
   const area = check.area === 'head-chest-stomach' ? null : check.area;
   const offerGoEasy = area !== null && area !== 'strain' && check.outcome !== 'urgent';
@@ -36,9 +39,17 @@ export function TriageResult({ check, onAgain, onDone }: { check: PhysioCheck; o
 
       {check.outcome === 'urgent' && check.action && (
         <div role="alert" className="space-y-3 rounded-xl bg-red-100 p-4 text-red-950">
-          <h2 id="result-title" className="text-xl font-bold">{URGENT_HEADING[check.action]}</h2>
+          <h2 ref={heading} tabIndex={-1} id="result-title" className="text-xl font-bold">{URGENT_HEADING[check.action]}</h2>
           <div className="flex flex-wrap gap-3">
             {check.action === '999' && <a href="tel:999" className={callLink}>Call 999</a>}
+            {check.action === 'ae' && (
+              <>
+                <a href="https://www.nhs.uk/service-search/find-an-urgent-treatment-centre" target="_blank" rel="noreferrer" className={callLink}>
+                  Find an urgent treatment centre
+                </a>
+                <a href="tel:111" className={callLink}>Call 111</a>
+              </>
+            )}
             {check.action === '111' && (
               <>
                 <a href="tel:111" className={callLink}>Call 111</a>
@@ -59,7 +70,7 @@ export function TriageResult({ check, onAgain, onDone }: { check: PhysioCheck; o
 
       {check.outcome === 'soon' && (
         <div className="space-y-3 rounded-xl bg-amber-100 p-4 text-amber-950">
-          <h2 id="result-title" className="text-xl font-bold">See a GP or physiotherapist in the next few days</h2>
+          <h2 ref={heading} tabIndex={-1} id="result-title" className="text-xl font-bold">See a GP or physiotherapist in the next few days</h2>
           <p className="text-sm">{SELF_REFERRAL}</p>
           <p className="font-medium">Why:</p>
           <ul className="list-disc pl-5 text-sm">{check.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
@@ -69,7 +80,7 @@ export function TriageResult({ check, onAgain, onDone }: { check: PhysioCheck; o
 
       {check.outcome === 'self' && (
         <div className="rounded-xl bg-emerald-100 p-4 text-emerald-950">
-          <h2 id="result-title" className="text-xl font-bold">This sounds like something you can look after yourself for now</h2>
+          <h2 ref={heading} tabIndex={-1} id="result-title" className="text-xl font-bold">This sounds like something you can look after yourself for now</h2>
         </div>
       )}
 
