@@ -82,7 +82,8 @@ export function suggestNext(planned: PlannedExercise, history: WorkoutLog[], ctx
   }
 
   const sets = done(last.entry.sets);
-  const top = topWeight(sets);
+  // Timed work is logged in seconds only; ignore any weight left over from older logs.
+  const top = timed ? null : topWeight(sets);
 
   if (top !== null) {
     if (isStalled(exercise.id, history, weeklyProgression(ctx.focus, ctx.experience, planned.slot.role))) {

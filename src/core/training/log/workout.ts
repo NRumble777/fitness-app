@@ -10,7 +10,7 @@ export const MAX_REPS = 1000;
 export function plannedToLogged(planned: PlannedExercise, history: WorkoutLog[], ctx: SuggestContext): LoggedExercise {
   const s = suggestNext(planned, history, ctx);
   const interval = planned.scheme.format === 'interval';
-  const row = (): LoggedSet => ({ weightKg: interval ? null : s.weightKg, reps: interval ? 0 : s.reps, done: false });
+  const row = (): LoggedSet => ({ weightKg: interval || planned.exercise.timed ? null : s.weightKg, reps: interval ? 0 : s.reps, done: false });
   return {
     exerciseId: planned.exercise.id,
     slotKey: planned.key,

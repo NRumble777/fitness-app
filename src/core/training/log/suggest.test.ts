@@ -134,3 +134,13 @@ describe('weekly stalls', () => {
     expect(weeklyProgression('hypertrophy', 'advanced', 'main')).toBe(false);
   });
 });
+
+describe('timed exercises with old weighted logs', () => {
+  it('ignores a stored weight for a carry now done for time', () => {
+    const carry = plan('co-suitcase-carry', 'hypertrophy', 'accessory');
+    const s = suggestNext(carry, [log('2026-12-10', 'co-suitcase-carry', three(20, 10), { role: 'accessory' })], ctx);
+    expect(s.weightKg).toBeNull();
+    expect(s.note).toMatch(/ s\.$/);
+  });
+});
+

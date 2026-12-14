@@ -80,11 +80,13 @@ export function WorkoutScreen({ profile, settings, onMinimise, onFinished, onOpe
   }
 
   function swap(exerciseId: string) {
-    const exercise = getExercise(exerciseId);
-    if (!planned || !exercise) return;
-    const next = { ...planned, exercise, swapped: true };
-    dispatch({ type: 'setTraining', training: { ...settings, swaps: { ...settings.swaps, [logged.slotKey]: exerciseId } } });
-    replace(index, plannedToLogged(next, data.workouts, sctx));
+    if (!planned || !template || !getExercise(exerciseId)) return;
+    const swapped = { ...settings, swaps: { ...settings.swaps, [logged.slotKey]: exerciseId } };
+    dispatch({ type: 'setTraining', training: swapped });
+    // Rebuild the slot so the new exercise gets its own role, scheme and progression.
+    const rebuilt = buildSession(template, sessionContextFor(profile, swapped, active.deload));
+    const next = [...rebuilt.exercises, ...rebuilt.extra].find((p) => p.key === logged.slotKey);
+    if (next) replace(index, plannedToLogged({ ...next, supersetWith: planned.supersetWith }, data.workouts, sctx));
   }
 
   function finish() {

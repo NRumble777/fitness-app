@@ -115,6 +115,24 @@ describe('WorkoutScreen', () => {
     await waitFor(() => expect(stored(storage).activeWorkout?.exercises[0].sets[0]).toMatchObject({ weightKg: 0, reps: 1000 }));
   });
 
+  it('trains a pullover swapped in mid-workout as an accessory', async () => {
+    const strength = newSettings('ppl-3', 'strength', 60, today);
+    const { storage } = renderWithStorage(
+      <WorkoutScreen profile={profile} settings={strength} onMinimise={vi.fn()} onFinished={vi.fn()} />,
+      { disclaimerAcknowledged: true, profile, training: strength, workouts: [], activeWorkout: (() => {
+        const template = getSplit('ppl-3')!.sessions[1];
+        const session = buildSession(template, sessionContextFor(profile, strength, false));
+        return startWorkout(session, 'ppl-3', [], suggestContextFor(profile, strength, today, false), today, Date.now());
+      })() },
+    );
+    while (!screen.queryByLabelText('Swap Lat pulldown')) await userEvent.click(screen.getByRole('button', { name: 'Next exercise' }));
+    await userEvent.selectOptions(screen.getByLabelText('Swap Lat pulldown'), 'vpl-db-pullover');
+    await waitFor(() => expect(stored(storage).activeWorkout?.exercises.find((e) => e.exerciseId === 'vpl-db-pullover')).toBeTruthy());
+    const pullover = stored(storage).activeWorkout!.exercises.find((e) => e.exerciseId === 'vpl-db-pullover')!;
+    expect(pullover.role).toBe('accessory');
+    expect(pullover.target.repsLow).toBeGreaterThanOrEqual(6);
+  });
+
   it('swaps an exercise mid-workout and saves the swap to the programme', async () => {
     const { storage } = setup();
     await userEvent.selectOptions(screen.getByLabelText('Swap Barbell bench press'), 'hp-db-bench-press');
