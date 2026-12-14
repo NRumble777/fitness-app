@@ -19,7 +19,7 @@ export function targetLine(t: LoggedExercise['target']): string {
   return `${t.sets} × ${reps} · rest ${formatRest(t.restSec)}`;
 }
 
-export function ExerciseLogCard({ logged, index, units, history, suggestion, planned, onChange, onTick, onSwap, onHistory }: {
+export function ExerciseLogCard({ logged, index, units, history, suggestion, planned, onChange, onTick, onSwap, onHistory, namedFields = false }: {
   logged: LoggedExercise;
   index: number;
   units: Units;
@@ -30,10 +30,13 @@ export function ExerciseLogCard({ logged, index, units, history, suggestion, pla
   onTick?: (setIndex: number, done: boolean) => void;
   onSwap?: (exerciseId: string) => void;
   onHistory?: (exerciseId: string) => void;
+  /** Prefix set fields with the exercise name, for screens that show several cards at once. */
+  namedFields?: boolean;
 }) {
   const exercise = getExercise(logged.exerciseId);
   const goEasyNote = useGoEasyNote(exercise?.pattern);
   const name = exercise?.name ?? 'Unknown exercise';
+  const field = (text: string) => (namedFields ? `${name}: ${text}` : text);
   const interval = logged.target.format === 'interval';
   const timed = logged.target.timed;
   const bodyweight = !interval && !timed
@@ -89,7 +92,7 @@ export function ExerciseLogCard({ logged, index, units, history, suggestion, pla
             <span className="w-16 text-sm">{interval ? `Round ${i + 1}` : `Set ${i + 1}`}</span>
             {!interval && !timed && !bodyweight && (
               <NumberInput
-                label={`Set ${i + 1} weight (${unitLabel(units)})`} step={units === 'metric' ? 0.5 : 1}
+                label={field(`Set ${i + 1} weight (${unitLabel(units)})`)} step={units === 'metric' ? 0.5 : 1}
                 value={s.weightKg === null ? null : toDisplay(s.weightKg, units)}
                 normalise={(n) => toDisplay(clamp(fromDisplay(n, units), MAX_WEIGHT_KG), units)}
                 onChange={(n) => setSet(i, { weightKg: n === null ? null : clamp(fromDisplay(n, units), MAX_WEIGHT_KG) })}
@@ -98,12 +101,12 @@ export function ExerciseLogCard({ logged, index, units, history, suggestion, pla
             {bodyweight && <span className="text-sm text-slate-600 dark:text-slate-400">Bodyweight</span>}
             {!interval && (
               <NumberInput
-                label={`Set ${i + 1} ${timed ? 'seconds' : 'reps'}`} step={1} value={s.reps} emptyValue={0} normalise={(n) => clamp(Math.round(n), MAX_REPS)}
+                label={field(`Set ${i + 1} ${timed ? 'seconds' : 'reps'}`)} step={1} value={s.reps} emptyValue={0} normalise={(n) => clamp(Math.round(n), MAX_REPS)}
                 onChange={(n) => setSet(i, { reps: n === null ? 0 : clamp(Math.round(n), MAX_REPS) })}
               />
             )}
             <button
-              type="button" aria-pressed={s.done} aria-label={`${interval ? 'Round' : 'Set'} ${i + 1} done`} onClick={() => tick(i)}
+              type="button" aria-pressed={s.done} aria-label={field(`${interval ? 'Round' : 'Set'} ${i + 1} done`)} onClick={() => tick(i)}
               className="min-h-11 min-w-11 rounded-lg border border-slate-300 aria-pressed:border-emerald-700 aria-pressed:bg-emerald-700 aria-pressed:text-white dark:border-slate-700"
             >
               ✓

@@ -28,12 +28,21 @@ const firstCard = () => screen.getAllByRole('article')[0];
 afterEach(() => vi.restoreAllMocks());
 
 describe('PastWorkoutEditor', () => {
+  it('gives every set field and button a unique name that includes the exercise', () => {
+    setup(null);
+    const names = [...screen.getAllByRole('spinbutton'), ...screen.getAllByRole('button', { name: /done$/ })]
+      .map((el) => el.getAttribute('aria-label') ?? '');
+    expect(screen.getAllByRole('article').length).toBeGreaterThan(1);
+    expect(new Set(names).size).toBe(names.length);
+    expect(names).toContain('Barbell bench press: Set 1 done');
+  });
+
   it('logs a past workout without moving the rolling cycle', async () => {
     const { storage, onClose } = setup(null);
     fireEvent.change(screen.getByLabelText('Date'), { target: { value: '2026-12-01' } });
     await userEvent.selectOptions(screen.getByLabelText('Session'), 'pull-a');
     await userEvent.type(screen.getByLabelText('Duration (minutes)'), '45');
-    await userEvent.click(within(firstCard()).getByRole('button', { name: 'Set 1 done' }));
+    await userEvent.click(within(firstCard()).getByRole('button', { name: /Set 1 done$/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Save workout' }));
     await waitFor(() => expect(stored(storage).workouts).toHaveLength(1));
     expect(stored(storage).workouts[0]).toMatchObject({ date: '2026-12-01', sessionId: 'pull-a', durationMin: 45 });
@@ -46,14 +55,14 @@ describe('PastWorkoutEditor', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save workout' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Tick at least one set to save.');
     fireEvent.change(screen.getByLabelText('Date'), { target: { value: addDays(today, 1) } });
-    await userEvent.click(within(firstCard()).getByRole('button', { name: 'Set 1 done' }));
+    await userEvent.click(within(firstCard()).getByRole('button', { name: /Set 1 done$/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Save workout' }));
     expect(screen.getByRole('alert')).toHaveTextContent("The date can't be in the future.");
   });
   it('edits an existing workout', async () => {
     const { storage } = setup(existing, [existing]);
     expect(screen.getByRole('heading', { name: 'Edit workout' })).toBeInTheDocument();
-    await userEvent.click(within(firstCard()).getByRole('button', { name: 'Set 3 done' }));
+    await userEvent.click(within(firstCard()).getByRole('button', { name: 'Barbell bench press: Set 3 done' }));
     await userEvent.click(screen.getByRole('button', { name: 'Save workout' }));
     await waitFor(() => expect(stored(storage).workouts[0].exercises[0].sets).toHaveLength(2));
     expect(stored(storage).workouts).toHaveLength(1);
@@ -68,7 +77,7 @@ describe('PastWorkoutEditor', () => {
   it('caps the duration at 24 hours', async () => {
     const { storage } = setup(null);
     await userEvent.type(screen.getByLabelText('Duration (minutes)'), '5000');
-    await userEvent.click(within(firstCard()).getByRole('button', { name: 'Set 1 done' }));
+    await userEvent.click(within(firstCard()).getByRole('button', { name: /Set 1 done$/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Save workout' }));
     await waitFor(() => expect(stored(storage).workouts[0]?.durationMin).toBe(1440));
   });

@@ -84,7 +84,7 @@ describe('Training tab with logging', () => {
     const { storage } = setup();
     await userEvent.click(screen.getByRole('button', { name: 'History' }));
     await userEvent.click(screen.getByRole('button', { name: 'Log a past workout' }));
-    await userEvent.click(screen.getAllByRole('button', { name: 'Set 1 done' })[0]);
+    await userEvent.click(screen.getAllByRole('button', { name: /Set 1 done$/ })[0]);
     await userEvent.click(screen.getByRole('button', { name: 'Save workout' }));
     await waitFor(() => expect(stored(storage).workouts).toHaveLength(1));
     expect(screen.getByRole('img', { name: /Completed sets per week/ })).toBeInTheDocument();
