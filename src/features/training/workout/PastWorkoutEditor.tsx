@@ -86,7 +86,7 @@ export function PastWorkoutEditor({ profile, settings, existing, onClose }: {
       </div>
       {draft.exercises.map((e, i) => (
         <ExerciseLogCard
-          key={`${draft.id}-${i}`} logged={e} index={i} units={profile.units} history={history} namedFields
+          key={`${draft.id}-${i}`} logged={e} index={i} units={profile.units} history={history.filter((w) => w.date <= date)} namedFields
           onChange={(next) => setDraft((d) => ({ ...d, exercises: d.exercises.map((x, j) => (j === i ? next : x)) }))}
         />
       ))}

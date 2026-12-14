@@ -37,6 +37,8 @@ describe('PastWorkoutEditor', () => {
     const weight = screen.getByLabelText('Barbell bench press: Set 1 weight (kg)') as HTMLInputElement;
     expect(Number(weight.value)).toBeGreaterThan(0);
     expect(Number(weight.value)).toBeLessThan(80);
+    expect(screen.getAllByText(/^Last: /)[0]).toHaveTextContent('60 kg');
+    expect(screen.queryByText(/^Last: 90 kg/)).not.toBeInTheDocument();
   });
 
   it('gives every set field and button a unique name that includes the exercise', () => {
