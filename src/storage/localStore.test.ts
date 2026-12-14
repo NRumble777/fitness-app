@@ -220,4 +220,18 @@ describe('schema v6: physio routines', () => {
     expect(loadData(s).data.routines).toHaveLength(1);
     expect(s.getItem(BACKUP_KEY)).toBe(raw);
   });
+  it('backs up data when routines over the limit are dropped', () => {
+    const active = Array.from({ length: 10 }, (_, n) => ({ ...routine, id: `a${n}` }));
+    const ended = Array.from({ length: 20 }, (_, n) => ({ ...routine, id: `e${n}`, status: 'ended', endedDate: '2026-12-14' }));
+    const raw = JSON.stringify({ ...full, routines: [...active, ...ended] });
+    const s = storeWith(raw);
+    expect(loadData(s).data.routines).toHaveLength(25);
+    expect(s.getItem(BACKUP_KEY)).toBe(raw);
+  });
+  it('backs up data when done dates are cleaned', () => {
+    const raw = JSON.stringify({ ...full, routines: [{ ...routine, doneDates: ['2026-12-14', '2026-12-14', 'bad'] }] });
+    const s = storeWith(raw);
+    expect(loadData(s).data.routines[0].doneDates).toEqual(['2026-12-14']);
+    expect(s.getItem(BACKUP_KEY)).toBe(raw);
+  });
 });

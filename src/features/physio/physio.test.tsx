@@ -6,6 +6,8 @@ import type { Routine } from '../../core/physio/types';
 import { addDays, toLocalDate } from '../../core/training/dates';
 import { baseProfile, profileWith } from '../../test/fixtures';
 import { renderWithStorage, stored } from '../../test/render';
+import { longDate } from '../training/format';
+import { RoutineFlow } from './RoutineFlow';
 import { PhysioPage } from './PhysioPage';
 
 const today = toLocalDate(new Date());
@@ -61,6 +63,46 @@ describe('Routine flow', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Back to Physio' }));
     expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument();
     expect(stored(storage).routines).toEqual([]);
+  });
+
+  it('groups the checklist under its question', async () => {
+    setup();
+    await userEvent.click(screen.getByRole('button', { name: 'Start' }));
+    const group = screen.getByRole('group', { name: "These stretches aren't for you if…" });
+    expect(within(group).getAllByRole('checkbox')).toHaveLength(9);
+  });
+
+  it('returns focus to the Physio heading when leaving the flow', async () => {
+    setup();
+    await userEvent.click(screen.getByRole('button', { name: 'Start' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByRole('heading', { name: 'Physio', level: 1 })).toHaveFocus();
+  });
+
+  it('uses today as the start after changing a strain to another problem', async () => {
+    const { storage } = setup();
+    await suitable();
+    await choose('Knee');
+    await choose('Pulled or strained');
+    await choose('More than 2 weeks ago');
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }));
+    await choose('Tight or stiff');
+    await userEvent.click(screen.getByRole('button', { name: 'Start this routine' }));
+    await waitFor(() => expect(stored(storage).routines[0]).toMatchObject({ problem: 'tight', startDate: today }));
+  });
+
+  it('will not start a sixth routine', async () => {
+    const regions = ['neck', 'upper-back', 'lower-back', 'shoulder', 'calf'] as const;
+    const { storage } = renderWithStorage(<RoutineFlow today={today} onCancel={() => {}} onStarted={() => {}} />,
+      { disclaimerAcknowledged: true, profile: baseProfile, routines: regions.map((region, i) => routine({ id: `r${i}`, region })) });
+    await userEvent.click(screen.getByLabelText('None of these'));
+    await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    await choose('Knee');
+    await choose('Tight or stiff');
+    await userEvent.click(screen.getByRole('button', { name: 'Start this routine' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('End a routine to start another.');
+    expect(stored(storage).routines).toHaveLength(5);
   });
 
   it('keeps None of these and the other items mutually exclusive', async () => {
@@ -194,7 +236,8 @@ describe('Your routines', () => {
     await waitFor(() => expect(stored(storage).routines[0]).toMatchObject({ status: 'ended', endedDate: today }));
     expect(stored(storage).goEasy).toEqual([]);
     expect(screen.getByText('Past routines (1)')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Delete Knee: pulled or strained' }));
+    expect(screen.getByRole('heading', { name: 'Physio', level: 1 })).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: `Delete Knee: pulled or strained, ended ${longDate(today)}` }));
     await waitFor(() => expect(stored(storage).routines).toEqual([]));
   });
 

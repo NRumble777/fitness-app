@@ -65,6 +65,12 @@ describe('parsing', () => {
     expect(parseRoutines(raw)).toEqual([{ ...r(), doneDates: ['2026-12-12', today] }]);
     expect(parseRoutines({})).toEqual([]);
   });
+  it('keeps the first routine for each id', () => {
+    expect(parseRoutines([r(), r({ region: 'calf' })])).toEqual([r()]);
+  });
+  it('clamps very large hold days instead of dropping the routine', () => {
+    expect(parseRoutines([{ ...r(), holdDays: 500 }])).toEqual([r({ holdDays: 365 })]);
+  });
   it('caps active and ended routines', () => {
     const active = Array.from({ length: 7 }, (_, i) => r({ id: `a${i}` }));
     expect(parseRoutines(active)).toHaveLength(5);

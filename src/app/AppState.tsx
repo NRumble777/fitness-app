@@ -48,10 +48,12 @@ function reducer(state: AppData, action: Action): AppData {
       };
     case 'updateRoutine': return { ...state, routines: updateRoutine(state.routines, action.routine) };
     case 'endRoutine': {
-      const ending = state.routines.find((r) => r.id === action.id);
+      const ending = state.routines.find((r) => r.id === action.id && r.status === 'active');
       if (!ending) return state;
       const routines = endRoutine(state.routines, action.id, action.today);
-      return { ...state, routines, goEasy: goEasyOnEnd(state.goEasy, routines, ending.region) };
+      // Soreness routines never set go easy, so ending one leaves it alone.
+      const goEasy = ending.problem === 'soreness' ? state.goEasy : goEasyOnEnd(state.goEasy, routines, ending.region);
+      return { ...state, routines, goEasy };
     }
     case 'deleteRoutine': return { ...state, routines: deleteRoutine(state.routines, action.id) };
     case 'setGoEasy': return { ...state, goEasy: action.goEasy };

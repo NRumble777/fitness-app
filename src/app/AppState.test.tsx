@@ -139,4 +139,25 @@ describe('AppState physio', () => {
     await userEvent.click(del);
     expect(stored(storage).routines).toEqual([]);
   });
+
+  it('keeps go easy when a soreness routine ends, and ignores ending an ended routine', async () => {
+    const easy = [{ region: 'knee' as const, until: '2026-12-28' }];
+    const { storage } = renderWithStorage(
+      <>
+        <Dispatcher action={{ type: 'endRoutine', id: 'a', today: '2026-12-20' }} />
+        <Dispatcher action={{ type: 'endRoutine', id: 'b', today: '2026-12-21' }} />
+      </>,
+      {
+        disclaimerAcknowledged: true, profile: baseProfile, goEasy: easy,
+        routines: [routine({ problem: 'soreness' }), routine({ id: 'b', status: 'ended', endedDate: '2026-12-15' })],
+      },
+    );
+    const [sore, ended] = screen.getAllByRole('button', { name: 'go' });
+    await userEvent.click(sore);
+    expect(stored(storage).routines[0].status).toBe('ended');
+    expect(stored(storage).goEasy).toEqual(easy);
+    await userEvent.click(ended);
+    expect(stored(storage).routines[1].endedDate).toBe('2026-12-15');
+    expect(stored(storage).goEasy).toEqual(easy);
+  });
 });

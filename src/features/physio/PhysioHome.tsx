@@ -44,7 +44,7 @@ export function PhysioHome({ today, onStart, onOpen }: { today: string; onStart:
             {ended.map((r) => (
               <li key={r.id} className="flex flex-wrap items-center gap-3">
                 <span>{routineLabel(r)} · ended {longDate(r.endedDate!)}</span>
-                <button type="button" onClick={() => remove(r.id)} aria-label={`Delete ${routineLabel(r)}`}
+                <button type="button" onClick={() => remove(r.id)} aria-label={`Delete ${routineLabel(r)}, ended ${longDate(r.endedDate!)}`}
                   className={`${btn} text-sm text-red-700 dark:text-red-400`}>Delete</button>
               </li>
             ))}

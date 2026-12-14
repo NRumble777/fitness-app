@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAppState } from '../../app/AppState';
-import { activeRoutines, newRoutine, routineState, strainStartDate } from '../../core/physio/routine';
+import { MAX_ACTIVE, activeRoutines, newRoutine, routineState, strainStartDate } from '../../core/physio/routine';
 import { newId } from '../../core/training/log/types';
 import {
   BODY_AREAS, MUSCLES, MUSCLE_AREA_LABEL, PROBLEMS, PROBLEM_CHOICES, PROBLEM_LABELS, REGION_LABELS, STOP_SCREEN, STRAIN_STARTS, SUITABILITY,
@@ -43,9 +43,10 @@ export function RoutineFlow({ today, onCancel, onStarted }: { today: string; onC
   const [muscle, setMuscle] = useState<Muscle | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
   const [start, setStart] = useState<StrainStart | null>(null);
+  const [full, setFull] = useState(false);
   const step = path[path.length - 1];
   const heading = useRef<HTMLHeadingElement>(null);
-  const shownAt = useRef(Date.now());
+  const shownAt = useRef(0);
   useEffect(() => {
     shownAt.current = Date.now();
     heading.current?.focus();
@@ -77,8 +78,8 @@ export function RoutineFlow({ today, onCancel, onStarted }: { today: string; onC
     body = (
       <>
         {title('Is this guidance right for you?')}
-        <p className="font-medium">These stretches aren't for you if…</p>
-        <div className="mt-2 space-y-2">
+        <fieldset className="space-y-2">
+          <legend className="mb-2 font-medium">These stretches aren't for you if…</legend>
           {SUITABILITY.map((s) => (
             <label key={s.id} className={tickRow}>
               <input type="checkbox" className="mt-1" checked={ticks.ids.includes(s.id)} onChange={() => toggle(s.id)} />
@@ -89,7 +90,7 @@ export function RoutineFlow({ today, onCancel, onStarted }: { today: string; onC
             <input type="checkbox" className="mt-1" checked={ticks.none} onChange={() => setTicks(ticks.none ? empty : { ids: [], none: true })} />
             <span>None of these</span>
           </label>
-        </div>
+        </fieldset>
         <button type="button" disabled={ticks.ids.length === 0 && !ticks.none}
           onClick={() => (ticks.ids.length > 0 ? setStopped(true) : go('area'))} className={`mt-4 ${primary}`}>
           Continue
@@ -144,7 +145,12 @@ export function RoutineFlow({ today, onCancel, onStarted }: { today: string; onC
     const draft = newRoutine('preview', region, problem, startDate);
     const state = routineState(draft, today, avoidLying);
     const begin = () => {
-      const existing = activeRoutines(data.routines).some((r) => r.region === region && r.problem === problem);
+      const active = activeRoutines(data.routines);
+      const existing = active.some((r) => r.region === region && r.problem === problem);
+      if (!existing && active.length >= MAX_ACTIVE) {
+        setFull(true);
+        return;
+      }
       if (existing && !window.confirm('Replace your current routine?')) return;
       const routine = { ...draft, id: newId() };
       dispatch({ type: 'startRoutine', routine, today });
@@ -157,6 +163,7 @@ export function RoutineFlow({ today, onCancel, onStarted }: { today: string; onC
         <p>{state.phase.note}</p>
         <StopIfBox />
         <DrillList drills={state.drills} />
+        {full && <p role="alert" className="text-sm">End a routine to start another.</p>}
         <button type="button" onClick={begin} className={primary}>Start this routine</button>
       </>
     );

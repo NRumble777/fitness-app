@@ -2,7 +2,6 @@ import { parseCustomTargets, type CustomTargets } from '../core/customTargets';
 import type { SavedSlot } from '../core/mealMatcher';
 import { parseProfile, type Profile } from '../core/profile';
 import { parseGoEasy, parseRoutines } from '../core/physio/parse';
-import { MAX_ACTIVE, MAX_ENDED } from '../core/physio/routine';
 import type { GoEasy, Routine } from '../core/physio/types';
 import { parseActiveWorkout, parseWorkouts } from '../core/training/log/parse';
 import type { ActiveWorkout, WorkoutLog } from '../core/training/log/types';
@@ -142,11 +141,14 @@ export function loadData(store: KeyValueStore | null): { data: AppData; status: 
     // Workouts that fail validation are dropped; keep a copy of the raw data so nothing is lost for good.
     const r = parsed as { workouts?: unknown; activeWorkout?: unknown; physioChecks?: unknown; routines?: unknown; goEasy?: unknown };
     const count = (v: unknown) => (Array.isArray(v) ? v.length : 0);
+    const doneCount = (v: unknown) =>
+      (Array.isArray(v) ? v.reduce((n: number, x) => n + count((x as { doneDates?: unknown } | null)?.doneDates), 0) : 0);
     const dropped = data.workouts.length < count(r.workouts)
       || (r.activeWorkout != null && data.activeWorkout === null)
       // Version 5 triage checks are no longer used; keep a copy of them.
       || count(r.physioChecks) > 0
-      || data.routines.length < Math.min(count(r.routines), MAX_ACTIVE + MAX_ENDED)
+      || data.routines.length < count(r.routines)
+      || doneCount(data.routines) < doneCount(r.routines)
       || data.goEasy.length < count(r.goEasy);
     if (dropped) {
       try {
