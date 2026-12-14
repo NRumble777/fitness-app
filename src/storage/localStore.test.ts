@@ -126,7 +126,7 @@ describe('schema v3: training', () => {
     expect(importData(JSON.stringify(v2))).toEqual(expected);
   });
   it('round-trips training settings', () => {
-    const training = { focus: 'strength', splitId: 'ppl-rolling', sessionMinutes: 45, startDate: '2026-12-01', swaps: { 'push-a:0': 'hp-push-up' }, rollingIndex: 2 } as const;
+    const training = { focus: 'strength', splitId: 'ppl-rolling', sessionMinutes: 45, startDate: '2026-12-01', swaps: { 'push-a:0': 'hp-push-up' }, rollingIndex: 2, deloadPromptDismissed: null } as const;
     const s = new MemoryStorage();
     saveData({ ...full, training: { ...training, swaps: { ...training.swaps } } }, s);
     expect(loadData(s).data.training).toEqual(training);

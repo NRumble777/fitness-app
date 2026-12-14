@@ -48,7 +48,7 @@ describe('AppState custom targets', () => {
 });
 
 describe('AppState training', () => {
-  const training = { focus: 'hypertrophy', splitId: 'full-body-3', sessionMinutes: 60, startDate: '2026-12-13', swaps: {}, rollingIndex: 0 } as const;
+  const training = { focus: 'hypertrophy', splitId: 'full-body-3', sessionMinutes: 60, startDate: '2026-12-13', swaps: {}, rollingIndex: 0, deloadPromptDismissed: null } as const;
 
   it('stores training settings and keeps them when the profile changes', async () => {
     const { storage } = renderWithStorage(<Dispatcher action={{ type: 'setTraining', training: { ...training, swaps: {} } }} />,

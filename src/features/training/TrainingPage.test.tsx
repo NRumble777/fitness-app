@@ -35,7 +35,7 @@ describe('Training tab states', () => {
     expect(screen.getByLabelText(/^Full body/)).toBeChecked();
     await userEvent.click(screen.getByRole('button', { name: 'Start programme' }));
     await waitFor(() => expect(stored(storage).training).toEqual({
-      focus: 'hypertrophy', splitId: 'full-body-3', sessionMinutes: 60, startDate: toLocalDate(new Date()), swaps: {}, rollingIndex: 0,
+      focus: 'hypertrophy', splitId: 'full-body-3', sessionMinutes: 60, startDate: toLocalDate(new Date()), swaps: {}, rollingIndex: 0, deloadPromptDismissed: null,
     }));
   });
   it('lets the user choose a rolling split, focus and length', async () => {

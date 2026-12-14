@@ -14,10 +14,11 @@ export interface TrainingSettings {
   startDate: string;
   swaps: Record<string, string>;
   rollingIndex: number;
+  deloadPromptDismissed: string | null;
 }
 
 export const newSettings = (splitId: string, focus: TrainingFocus, sessionMinutes: SessionMinutes, today: string): TrainingSettings =>
-  ({ focus, splitId, sessionMinutes, startDate: today, swaps: {}, rollingIndex: 0 });
+  ({ focus, splitId, sessionMinutes, startDate: today, swaps: {}, rollingIndex: 0, deloadPromptDismissed: null });
 
 export function parseTrainingSettings(raw: unknown): TrainingSettings | null {
   if (typeof raw !== 'object' || raw === null) return null;
@@ -39,5 +40,6 @@ export function parseTrainingSettings(raw: unknown): TrainingSettings | null {
     startDate: r.startDate,
     swaps,
     rollingIndex: r.rollingIndex,
+    deloadPromptDismissed: typeof r.deloadPromptDismissed === 'string' && isValidDate(r.deloadPromptDismissed) ? r.deloadPromptDismissed : null,
   };
 }
