@@ -4,7 +4,7 @@ import type { Experience } from '../../profile';
 import { schemeFor } from '../scheme';
 import type { PlannedExercise } from '../session';
 import type { TrainingFocus } from '../settings';
-import { isStalled, suggestNext, type SuggestContext } from './suggest';
+import { isStalled, suggestNext, weeklyProgression, type SuggestContext } from './suggest';
 import type { WorkoutLog } from './types';
 import { fromDisplay, toDisplay } from './units';
 
@@ -76,6 +76,14 @@ describe('suggestNext', () => {
     expect(suggestNext(plan('hp-bench-press'), history, ctx))
       .toEqual({ weightKg: 54, reps: 6, kind: 'reset', note: 'Stalled for 3 sessions: drop to 54 kg and build back up, or try a variation.' });
   });
+  it('does not call a weekly strength lift stalled for repeats within one week', () => {
+    const c = { ...ctx, focus: 'strength' as const };
+    const p = plan('hp-bench-press', 'strength', 'main', 'intermediate');
+    const sameWeek = ['2026-12-16', '2026-12-15', '2026-12-14'].map((d) => log(d, 'hp-bench-press', three(100, 4)));
+    expect(suggestNext(p, sameWeek, c).kind).not.toBe('reset');
+    const threeWeeks = ['2026-12-14', '2026-12-07', '2026-11-30'].map((d) => log(d, 'hp-bench-press', three(100, 4)));
+    expect(suggestNext(p, threeWeeks, c).kind).toBe('reset');
+  });
   it('drops to about 90% in a deload week', () => {
     expect(suggestNext(plan('hp-bench-press'), [log('2026-12-10', 'hp-bench-press', three(60, 9))], { ...ctx, deload: true }))
       .toMatchObject({ weightKg: 54, kind: 'deload', note: 'Deload week: about 90% of your usual weight.' });
@@ -110,5 +118,19 @@ describe('isStalled', () => {
   it('uses total reps for bodyweight exercises', () => {
     const bw = (date: string, r: number) => log(date, 'hp-push-up', three(null, r));
     expect(isStalled('hp-push-up', [bw('2026-12-14', 8), bw('2026-12-10', 8), bw('2026-12-07', 9)])).toBe(true);
+  });
+});
+
+describe('weekly stalls', () => {
+  const sameWeek = ['2026-12-16', '2026-12-15', '2026-12-14'].map((d) => log(d, 'hp-bench-press', three(100, 4)));
+  it('counts one session per week when progression is weekly', () => {
+    expect(isStalled('hp-bench-press', sameWeek)).toBe(true);
+    expect(isStalled('hp-bench-press', sameWeek, true)).toBe(false);
+  });
+  it('applies weekly progression only to non-beginner strength main lifts', () => {
+    expect(weeklyProgression('strength', 'intermediate', 'main')).toBe(true);
+    expect(weeklyProgression('strength', 'beginner', 'main')).toBe(false);
+    expect(weeklyProgression('strength', 'advanced', 'accessory')).toBe(false);
+    expect(weeklyProgression('hypertrophy', 'advanced', 'main')).toBe(false);
   });
 });

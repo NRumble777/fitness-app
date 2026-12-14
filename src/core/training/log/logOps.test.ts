@@ -31,6 +31,11 @@ describe('deload prompt', () => {
     expect(stalledMainLifts(history, settings.startDate).sort()).toEqual(['hp-bench-press', 'sq-back-squat']);
     expect(shouldPromptDeload(settings, 'intermediate', history, today)).toBe(true);
   });
+  it('counts one session a week for intermediate strength lifts', () => {
+    const strength = { ...settings, focus: 'strength' as const };
+    expect(shouldPromptDeload(strength, 'intermediate', history, today)).toBe(false);
+    expect(stalledMainLifts(history, settings.startDate, true)).toEqual([]);
+  });
   it('does not prompt for one main lift or for accessories', () => {
     expect(shouldPromptDeload(settings, 'intermediate', stalled('sq-back-squat'), today)).toBe(false);
     expect(shouldPromptDeload(settings, 'intermediate', [...stalled('sq-back-squat'), ...stalled('ci-cable-fly', 'accessory')], today)).toBe(false);

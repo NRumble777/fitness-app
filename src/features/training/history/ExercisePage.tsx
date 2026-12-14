@@ -2,7 +2,7 @@ import { useAppState } from '../../../app/AppState';
 import type { Profile } from '../../../core/profile';
 import { blockWeek } from '../../../core/training/block';
 import { bestOf, exerciseKind, exerciseSeries, type LogKind } from '../../../core/training/log/records';
-import { isStalled, suggestNext } from '../../../core/training/log/suggest';
+import { isStalled, suggestNext, weeklyProgression } from '../../../core/training/log/suggest';
 import { formatWeight, toDisplay, unitLabel } from '../../../core/training/log/units';
 import { buildSession } from '../../../core/training/session';
 import type { TrainingSettings } from '../../../core/training/settings';
@@ -23,7 +23,6 @@ export function ExercisePage({ exerciseId, profile, settings, onBack }: {
   const entries = data.workouts.flatMap((w) => w.exercises.filter((e) => e.exerciseId === exerciseId).map((e) => ({ w, e })));
   const kind: LogKind = entries.length ? exerciseKind(entries[0].e) : 'weighted';
   const series = exerciseSeries(exerciseId, data.workouts, 20, kind);
-  const stalled = isStalled(exerciseId, data.workouts);
 
   const deload = blockWeek(settings.startDate, today, profile.experience!).deload;
   const ctx = sessionContextFor(profile, settings, deload);
@@ -32,6 +31,8 @@ export function ExercisePage({ exerciseId, profile, settings, onBack }: {
     .flatMap((t) => { const s = buildSession(t, ctx); return [...s.exercises, ...s.extra]; })
     .find((p) => p.exercise.id === exerciseId);
   const suggestion = planned ? suggestNext(planned, data.workouts, suggestContextFor(profile, settings, today, deload)) : null;
+  const role = planned?.slot.role ?? entries[0]?.e.role ?? 'accessory';
+  const stalled = isStalled(exerciseId, data.workouts, weeklyProgression(settings.focus, profile.experience!, role));
 
   const title = kind === 'weighted' ? `Estimated 1-rep max (${unitLabel(units)})` : kind === 'timed' ? 'Best hold (seconds)' : 'Best reps';
   const points = series.map((p) => ({
@@ -51,6 +52,9 @@ export function ExercisePage({ exerciseId, profile, settings, onBack }: {
           {stalled && <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-950">Stalled</span>}
         </div>
         {suggestion && <p className="mt-1 text-sm">Next time: {suggestion.note}</p>}
+        {stalled && !suggestion && (
+          <p className="mt-1 text-sm">No progress in 3 sessions: try about 90% of the weight and build back up, or a variation.</p>
+        )}
       </section>
 
       {kind === 'interval' ? <p className="text-sm">Interval exercises are tracked by rounds in your workout history.</p> : points.length >= 2

@@ -37,8 +37,18 @@ export function topWeight(sets: LoggedSet[]): number | null {
   return weights.length ? Math.max(...weights) : null;
 }
 
-export function isStalled(exerciseId: string, history: WorkoutLog[]): boolean {
-  const runs = entriesFor(exerciseId, history).slice(0, 3);
+/** Intermediate and advanced Strength main lifts add weight once a week rather than every session. */
+export const weeklyProgression = (focus: TrainingFocus, experience: Experience, role: 'main' | 'accessory') =>
+  focus === 'strength' && role === 'main' && experience !== 'beginner';
+
+/** Three flat sessions in a row; with weekly progression, only the latest session of each week counts. */
+export function isStalled(exerciseId: string, history: WorkoutLog[], weekly = false): boolean {
+  let all = entriesFor(exerciseId, history);
+  if (weekly) {
+    const weeks = new Set<string>();
+    all = all.filter((r) => !weeks.has(weekStart(r.workout.date)) && Boolean(weeks.add(weekStart(r.workout.date))));
+  }
+  const runs = all.slice(0, 3);
   if (runs.length < 3) return false;
   const tops = runs.map((r) => topWeight(r.entry.sets));
   let totals: number[];
@@ -74,7 +84,7 @@ export function suggestNext(planned: PlannedExercise, history: WorkoutLog[], ctx
   const top = topWeight(sets);
 
   if (top !== null) {
-    if (isStalled(exercise.id, history)) {
+    if (isStalled(exercise.id, history, weeklyProgression(ctx.focus, ctx.experience, planned.slot.role))) {
       const w = roundForUnits(0.9 * top, ctx.units);
       return { weightKg: w, reps: lo, kind: 'reset', note: `Stalled for 3 sessions: drop to ${formatWeight(w, ctx.units)} and build back up, or try a variation.` };
     }
@@ -91,7 +101,7 @@ export function suggestNext(planned: PlannedExercise, history: WorkoutLog[], ctx
 
     if (ctx.focus === 'strength' && planned.slot.role === 'main') {
       const completed = topSets.length >= scheme.sets && topSets.every((s) => s.reps >= scheme.repsLow);
-      const ready = ctx.experience === 'beginner' ? completed : completed && weekStart(last.workout.date) < weekStart(ctx.today);
+      const ready = weeklyProgression(ctx.focus, ctx.experience, 'main') ? completed && weekStart(last.workout.date) < weekStart(ctx.today) : completed;
       return ready ? up(scheme.repsLow) : same(scheme.repsLow);
     }
     if (topSets.length >= scheme.sets && topSets.every((s) => s.reps >= scheme.repsHigh)) return up(scheme.repsLow);

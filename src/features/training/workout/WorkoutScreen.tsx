@@ -3,7 +3,7 @@ import { useAppState } from '../../../app/AppState';
 import { useToday } from '../../../app/useToday';
 import type { Profile } from '../../../core/profile';
 import { newBests } from '../../../core/training/log/records';
-import { isStalled, suggestNext } from '../../../core/training/log/suggest';
+import { isStalled, suggestNext, weeklyProgression } from '../../../core/training/log/suggest';
 import type { ActiveWorkout, LoggedExercise } from '../../../core/training/log/types';
 import { finishWorkout, plannedToLogged } from '../../../core/training/log/workout';
 import { rollingPosition } from '../../../core/training/schedule';
@@ -101,7 +101,8 @@ export function WorkoutScreen({ profile, settings, onMinimise, onFinished, onOpe
     const prior = data.workouts;
     const bests = newBests(log, prior).map((b) => `${nameOf(b.exerciseId)}: ${formatBest(b.set, profile.units, b.kind)}`);
     const after = [log, ...prior];
-    const stalled = [...new Set(log.exercises.map((e) => e.exerciseId))].filter((id) => isStalled(id, after)).map(nameOf);
+    const weeklyFor = (id: string) => weeklyProgression(settings.focus, profile.experience!, log.exercises.find((e) => e.exerciseId === id)!.role);
+    const stalled = [...new Set(log.exercises.map((e) => e.exerciseId))].filter((id) => isStalled(id, after, weeklyFor(id))).map(nameOf);
     dispatch({ type: 'saveWorkout', workout: log });
     dispatch({ type: 'setActiveWorkout', workout: null });
     // Only advance the cycle this workout belongs to; the programme may have changed since it started.

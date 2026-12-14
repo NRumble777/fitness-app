@@ -104,6 +104,24 @@ describe('ExercisePage', () => {
   });
 });
 
+describe('ExercisePage stalls', () => {
+  const flat = (id: string, focus: 'hypertrophy' | 'strength', dates: number[]) => {
+    const st = newSettings('ppl-3', focus, 60, addDays(today, -14));
+    const logs = dates.map((d, i) => ({ ...w(d, [8, 8, 8], 60, `${id}-${i}`), exercises: [{ ...w(d, [8, 8, 8]).exercises[0], exerciseId: id }] }));
+    return renderWithStorage(<ExercisePage exerciseId={id} profile={profile} settings={st} onBack={vi.fn()} />,
+      { disclaimerAcknowledged: true, profile, training: st, workouts: logs });
+  };
+  it('explains a stall for an exercise that is not in the programme', () => {
+    flat('hp-db-bench-press', 'hypertrophy', [1, 3, 5]);
+    expect(screen.getByText('Stalled')).toBeInTheDocument();
+    expect(screen.getByText(/No progress in 3 sessions: try about 90% of the weight and build back up, or a variation\./)).toBeInTheDocument();
+  });
+  it('does not flag a weekly strength lift repeated within one week', () => {
+    flat('hp-bench-press', 'strength', [0, 0, 0]);
+    expect(screen.queryByText('Stalled')).not.toBeInTheDocument();
+  });
+});
+
 describe('ExercisePage for intervals', () => {
   it('explains that interval exercises have no progress chart', () => {
     const interval = (daysAgo: number): WorkoutLog => ({
