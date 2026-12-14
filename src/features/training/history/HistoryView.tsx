@@ -48,7 +48,7 @@ export function HistoryView({ profile, onOpenExercise, onLogPast, onEdit }: {
               const parts = [longDate(w.date), sessionName(w), w.durationMin === null ? null : `${w.durationMin} min`, countOf(sets, 'set')].filter(Boolean);
               return (
                 <li key={w.id}>
-                  <details role="group" className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
+                  <details className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">
                     <summary className="flex min-h-11 cursor-pointer items-center">{parts.join(' · ')}</summary>
                     <ul className="mt-2 space-y-1 text-sm">
                       {w.exercises.map((e, i) => <li key={i}>{nameOf(e.exerciseId)}: {formatSets(e, profile.units)}</li>)}

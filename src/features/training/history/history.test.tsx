@@ -38,6 +38,8 @@ describe('HistoryView', () => {
     expect(screen.getAllByRole('group')).toHaveLength(20);
     const first = screen.getAllByRole('group')[0];
     expect(first).toHaveTextContent('Push A · 52 min · 3 sets');
+    expect(first.tagName).toBe('DETAILS');
+    expect(first).not.toHaveAttribute('role');
     expect(first).toHaveTextContent('Barbell bench press: 60 kg × 10, 10, 9');
     await userEvent.click(screen.getByRole('button', { name: 'Show more' }));
     expect(screen.getAllByRole('group')).toHaveLength(25);
