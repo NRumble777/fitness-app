@@ -64,3 +64,37 @@ describe('AppState training', () => {
     expect(storage.getItem(STORAGE_KEY)).toBeNull();
   });
 });
+
+describe('AppState workouts', () => {
+  const w = (id: string, date: string) => ({ id, date, splitId: 'ppl-3', sessionId: 'push-a', durationMin: 40, deload: false, exercises: [] });
+
+  it('saves workouts newest first and deletes by id', async () => {
+    const { storage } = renderWithStorage(
+      <>
+        <Dispatcher action={{ type: 'saveWorkout', workout: w('b', '2026-12-12') }} />
+        <Dispatcher action={{ type: 'deleteWorkout', id: 'a' }} />
+      </>,
+      { disclaimerAcknowledged: true, profile: baseProfile, workouts: [w('a', '2026-12-10')] },
+    );
+    const [save, del] = screen.getAllByRole('button', { name: 'go' });
+    await userEvent.click(save);
+    expect(stored(storage).workouts.map((x) => x.id)).toEqual(['b', 'a']);
+    await userEvent.click(del);
+    expect(stored(storage).workouts.map((x) => x.id)).toEqual(['b']);
+  });
+
+  it('sets and clears the active workout, and Clear my data wipes workouts', async () => {
+    const { storage } = renderWithStorage(
+      <>
+        <Dispatcher action={{ type: 'setActiveWorkout', workout: { ...w('x', '2026-12-14'), startedAt: 1 } }} />
+        <Dispatcher action={{ type: 'clearAll' }} />
+      </>,
+      { disclaimerAcknowledged: true, profile: baseProfile, workouts: [w('a', '2026-12-10')] },
+    );
+    const [set, clear] = screen.getAllByRole('button', { name: 'go' });
+    await userEvent.click(set);
+    expect(stored(storage).activeWorkout?.id).toBe('x');
+    await userEvent.click(clear);
+    expect(storage.getItem(STORAGE_KEY)).toBeNull();
+  });
+});

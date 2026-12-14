@@ -10,6 +10,8 @@ const full: AppData = {
   savedPlan: { seed: 5, isTrainingDay: false, slots: [{ mealId: 'bf-eggs-toast', servings: 1.25 }] },
   customTargets: null,
   training: null,
+  workouts: [],
+  activeWorkout: null,
 };
 const storeWith = (raw: string) => { const s = new MemoryStorage(); s.setItem(STORAGE_KEY, raw); return s; };
 
@@ -87,16 +89,16 @@ describe('export / import', () => {
 describe('schema v2: custom targets', () => {
   const v1 = { schemaVersion: 1, profile: baseProfile, disclaimerAcknowledged: true, savedPlan: null };
 
-  it('is at schema version 3', () => {
-    expect(SCHEMA_VERSION).toBe(3);
+  it('is at schema version 4', () => {
+    expect(SCHEMA_VERSION).toBe(4);
   });
   it('migrates version 1 saved data, adding empty custom targets', () => {
     expect(loadData(storeWith(JSON.stringify(v1)))).toEqual({
-      data: { ...v1, schemaVersion: 3, customTargets: null, training: null }, status: 'ok',
+      data: { ...v1, schemaVersion: 4, customTargets: null, training: null, workouts: [], activeWorkout: null }, status: 'ok',
     });
   });
   it('migrates version 1 import files', () => {
-    expect(importData(JSON.stringify(v1))).toEqual({ ...v1, schemaVersion: 3, customTargets: null, training: null });
+    expect(importData(JSON.stringify(v1))).toEqual({ ...v1, schemaVersion: 4, customTargets: null, training: null, workouts: [], activeWorkout: null });
   });
   it.each([
     { mode: 'percent', kcal: 2400, proteinPct: 30, carbsPct: 45, fatPct: 25 },
@@ -121,7 +123,7 @@ describe('schema v3: training', () => {
   const v2 = { schemaVersion: 2, profile: legacyProfile, disclaimerAcknowledged: true, savedPlan: null, customTargets: null };
 
   it('migrates v2 saved data and imports, adding empty training fields', () => {
-    const expected = { ...v2, schemaVersion: 3, profile: baseProfile, training: null };
+    const expected = { ...v2, schemaVersion: 4, profile: baseProfile, training: null, workouts: [], activeWorkout: null };
     expect(loadData(storeWith(JSON.stringify(v2)))).toEqual({ data: expected, status: 'ok' });
     expect(importData(JSON.stringify(v2))).toEqual(expected);
   });
@@ -136,5 +138,34 @@ describe('schema v3: training', () => {
     expect(r.status).toBe('ok');
     expect(r.data.profile).toEqual(baseProfile);
     expect(r.data.training).toBeNull();
+  });
+});
+
+describe('schema v4: workouts', () => {
+  const workout = {
+    id: 'w1', date: '2026-12-10', splitId: 'ppl-3', sessionId: 'push-a', durationMin: 50, deload: false,
+    exercises: [{ exerciseId: 'hp-bench-press', slotKey: 'push-a:0', role: 'main', supersetWith: null,
+      target: { sets: 3, repsLow: 6, repsHigh: 10, format: 'reps', timed: false, restSec: 105 },
+      sets: [{ weightKg: 60, reps: 10, done: true }] }],
+  } as const;
+  const training = { focus: 'hypertrophy', splitId: 'ppl-3', sessionMinutes: 60, startDate: '2026-12-01', swaps: {}, rollingIndex: 0 };
+
+  it('migrates v3 data, adding empty workout fields and the deload dismissal', () => {
+    const v3 = { ...full, schemaVersion: 3, training, workouts: undefined, activeWorkout: undefined };
+    const r = loadData(storeWith(JSON.stringify(v3)));
+    expect(r.status).toBe('ok');
+    expect(r.data).toMatchObject({ schemaVersion: 4, workouts: [], activeWorkout: null, training: { ...training, deloadPromptDismissed: null } });
+  });
+  it('round-trips workouts and an active workout', () => {
+    const s = new MemoryStorage();
+    const data = { ...full, workouts: [structuredClone(workout)], activeWorkout: { ...structuredClone(workout), id: 'a1', startedAt: 123 } } as unknown as AppData;
+    saveData(data, s);
+    expect(loadData(s).data).toMatchObject({ workouts: [workout], activeWorkout: { id: 'a1', startedAt: 123 } });
+  });
+  it('drops invalid workouts but keeps the rest', () => {
+    const r = loadData(storeWith(JSON.stringify({ ...full, workouts: [workout, { bad: true }], activeWorkout: { bad: true } })));
+    expect(r.data.workouts).toHaveLength(1);
+    expect(r.data.activeWorkout).toBeNull();
+    expect(r.data.profile).toEqual(baseProfile);
   });
 });

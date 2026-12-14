@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useReducer, useState, type Dispatch, type ReactNode } from 'react';
 import type { CustomTargets } from '../core/customTargets';
 import type { Profile } from '../core/profile';
+import { removeWorkout, upsertWorkout } from '../core/training/log/history';
+import type { ActiveWorkout, WorkoutLog } from '../core/training/log/types';
 import type { TrainingSettings } from '../core/training/settings';
 import {
   clearData, emptyData, getStorage, loadData, saveData, type AppData, type KeyValueStore, type SavedPlan,
@@ -12,6 +14,9 @@ export type Action =
   | { type: 'setSavedPlan'; plan: SavedPlan | null }
   | { type: 'setCustomTargets'; custom: CustomTargets | null }
   | { type: 'setTraining'; training: TrainingSettings | null }
+  | { type: 'setActiveWorkout'; workout: ActiveWorkout | null }
+  | { type: 'saveWorkout'; workout: WorkoutLog }
+  | { type: 'deleteWorkout'; id: string }
   | { type: 'replaceAll'; data: AppData }
   | { type: 'clearAll' };
 
@@ -24,6 +29,9 @@ function reducer(state: AppData, action: Action): AppData {
       // New targets get a freshly matched plan: keep the seed and day type, drop the meal choices.
       return { ...state, customTargets: action.custom, savedPlan: state.savedPlan && { ...state.savedPlan, slots: [] } };
     case 'setTraining': return { ...state, training: action.training };
+    case 'setActiveWorkout': return { ...state, activeWorkout: action.workout };
+    case 'saveWorkout': return { ...state, workouts: upsertWorkout(state.workouts, action.workout) };
+    case 'deleteWorkout': return { ...state, workouts: removeWorkout(state.workouts, action.id) };
     case 'replaceAll': return action.data;
     case 'clearAll': return emptyData();
   }
@@ -51,7 +59,8 @@ export function AppStateProvider({ children, storage }: { children: ReactNode; s
   useEffect(() => {
     if (!store) return;
     let saved = true;
-    if (data.profile === null && !data.disclaimerAcknowledged && data.savedPlan === null && data.customTargets === null && data.training === null) {
+    if (data.profile === null && !data.disclaimerAcknowledged && data.savedPlan === null && data.customTargets === null && data.training === null
+      && data.workouts.length === 0 && data.activeWorkout === null) {
       clearData(store); // nothing worth keeping, e.g. after "Clear my data"
     } else {
       saved = saveData(data, store);

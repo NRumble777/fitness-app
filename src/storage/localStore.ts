@@ -1,12 +1,14 @@
 import { parseCustomTargets, type CustomTargets } from '../core/customTargets';
 import type { SavedSlot } from '../core/mealMatcher';
 import { parseProfile, type Profile } from '../core/profile';
+import { parseActiveWorkout, parseWorkouts } from '../core/training/log/parse';
+import type { ActiveWorkout, WorkoutLog } from '../core/training/log/types';
 import { parseTrainingSettings, type TrainingSettings } from '../core/training/settings';
 
 export const STORAGE_KEY = 'fitness-app';
 /** Holds the last unreadable copy of saved data, so starting fresh never destroys it. */
 export const BACKUP_KEY = 'fitness-app-backup';
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
@@ -19,12 +21,14 @@ export interface AppData {
   savedPlan: SavedPlan | null;
   customTargets: CustomTargets | null;
   training: TrainingSettings | null;
+  workouts: WorkoutLog[];
+  activeWorkout: ActiveWorkout | null;
 }
 
 export type LoadStatus = 'ok' | 'fresh' | 'recovered' | 'newer' | 'unavailable';
 
 export const emptyData = (): AppData => ({
-  schemaVersion: SCHEMA_VERSION, profile: null, disclaimerAcknowledged: false, savedPlan: null, customTargets: null, training: null,
+  schemaVersion: SCHEMA_VERSION, profile: null, disclaimerAcknowledged: false, savedPlan: null, customTargets: null, training: null, workouts: [], activeWorkout: null,
 });
 
 /** Each entry upgrades data from version N to N + 1. Add one whenever SCHEMA_VERSION increases. */
@@ -35,6 +39,13 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
     schemaVersion: 3,
     profile: d.profile && typeof d.profile === 'object' ? { experience: null, equipment: null, ...(d.profile as object) } : d.profile,
     training: null,
+  }),
+  3: (d) => ({
+    ...d,
+    schemaVersion: 4,
+    workouts: [],
+    activeWorkout: null,
+    training: d.training && typeof d.training === 'object' ? { ...(d.training as object), deloadPromptDismissed: null } : d.training,
   }),
 };
 
@@ -83,6 +94,8 @@ export function migrate(raw: unknown): AppData | null {
     savedPlan: d.savedPlan == null ? null : parseSavedPlan(d.savedPlan),
     customTargets: d.customTargets == null ? null : parseCustomTargets(d.customTargets),
     training: d.training == null ? null : parseTrainingSettings(d.training),
+    workouts: parseWorkouts(d.workouts),
+    activeWorkout: d.activeWorkout == null ? null : parseActiveWorkout(d.activeWorkout),
   };
 }
 
