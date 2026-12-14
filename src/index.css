@@ -1,2 +1,18 @@
 @import "tailwindcss";
 @source not "../docs";
+
+/* Chart tokens (validated with the dataviz palette validator: #047857 light, #059669 dark). */
+:root {
+  --chart-series: #047857;
+  --chart-grid: #e2e8f0;
+  --chart-text: #475569;
+  --chart-surface: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --chart-series: #059669;
+    --chart-grid: #1e293b;
+    --chart-text: #94a3b8;
+    --chart-surface: #020617;
+  }
+}
