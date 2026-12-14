@@ -93,7 +93,7 @@ export const EXERCISES: readonly Exercise[] = [
   ex('vpl-lat-pulldown', 'Lat pulldown', 'vertical-pull', C, 'gym', 1, 'low', ['Grip slightly wider than shoulders', 'Pull the bar to your upper chest', 'Drive your elbows down', 'Let it rise slowly']),
   ex('vpl-assisted-pull-up', 'Assisted pull-up', 'vertical-pull', C, 'gym', 2, 'low', ['Use the machine or a band for help', 'Start from a dead hang', 'Pull your chest towards the bar', 'Lower all the way down']),
   ex('vpl-pull-up', 'Pull-up', 'vertical-pull', C, 'gym', 3, 'low', ['Start from a dead hang', 'Pull your chest to the bar', 'Avoid swinging', 'Lower all the way down']),
-  ex('vpl-db-pullover', 'Dumbbell pullover', 'vertical-pull', C, 'dumbbells', 1, 'low', ['Lie across a bench, dumbbell over your chest', 'Lower it behind your head with soft elbows', 'Feel the stretch in your lats', 'Pull it back over your chest'], { position: 'supine' }),
+  ex('vpl-db-pullover', 'Dumbbell pullover', 'vertical-pull', I, 'dumbbells', 1, 'low', ['Lie across a bench, dumbbell over your chest', 'Lower it behind your head with soft elbows', 'Feel the stretch in your lats', 'Pull it back over your chest'], { position: 'supine' }),
   ex('vpl-prone-pulldown', 'Prone lat pull-down', 'vertical-pull', C, 'bodyweight', 1, 'low', ['Lie face down, arms overhead', 'Lift your chest slightly', 'Pull your elbows down to your ribs', 'Reach back overhead slowly'], { position: 'prone' }),
   ex('vpl-towel-pulldown', 'Isometric towel pulldown', 'vertical-pull', C, 'bodyweight', 1, 'low', ['Hold a towel overhead, hands wide', 'Pull the ends apart hard', 'Bring it down in front of you to your upper chest', 'Keep the tension all the way']),
 

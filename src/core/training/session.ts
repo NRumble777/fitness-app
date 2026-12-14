@@ -1,4 +1,4 @@
-import type { Exercise } from '../../data/exercises';
+import type { Exercise, Pattern } from '../../data/exercises';
 import type { SessionTemplate, SlotTemplate } from '../../data/splits';
 import type { Equipment, Experience } from '../profile';
 import { buildCooldown, buildRecovery, buildWarmup, RAMP_UP, RECOVERY_MINUTES, type DrillItem } from './mobility';
@@ -61,6 +61,10 @@ function unitSeconds(unit: PlannedExercise[]): number {
 const empty = (template: SessionTemplate): GeneratedSession =>
   ({ template, warmup: [], rampUp: null, exercises: [], extra: [], cooldown: [], minutes: 0, overTime: false });
 
+const COMPOUND_PATTERNS: ReadonlySet<Pattern> = new Set<Pattern>([
+  'squat', 'hinge', 'lunge', 'horizontal-push', 'vertical-push', 'horizontal-pull', 'vertical-pull',
+]);
+
 export function buildSession(template: SessionTemplate, ctx: SessionContext): GeneratedSession {
   if (template.kind === 'rest') return empty(template);
   if (template.kind === 'recovery') return { ...empty(template), warmup: buildRecovery(), minutes: RECOVERY_MINUTES };
@@ -79,11 +83,14 @@ export function buildSession(template: SessionTemplate, ctx: SessionContext): Ge
     const pick = pickExercise(options, template.variant, ctx.swaps[key], used);
     if (!pick) return;
     used.add(pick.exercise.id);
-    let scheme = schemeFor(ctx.focus, slot.role, ctx.experience, pick.exercise.pattern === 'conditioning');
+    // An isolation move standing in for a big compound lift (none suits this equipment) is trained as an accessory.
+    const standIn = pick.exercise.role === 'isolation' && COMPOUND_PATTERNS.has(slot.pattern);
+    const role = slot.role === 'main' && standIn ? 'accessory' : slot.role;
+    let scheme = schemeFor(ctx.focus, role, ctx.experience, pick.exercise.pattern === 'conditioning');
     if (ctx.deload) scheme = deloadScheme(scheme);
     planned.push({
-      key, slot, options, exercise: pick.exercise, swapped: pick.swapped, scheme,
-      progression: progressionText(pick.exercise, ctx.focus, ctx.experience, scheme, slot.role), supersetWith: null,
+      key, slot: role === slot.role ? slot : { ...slot, role }, options, exercise: pick.exercise, swapped: pick.swapped, scheme,
+      progression: progressionText(pick.exercise, ctx.focus, ctx.experience, scheme, role), supersetWith: null,
       harder: harderFor(pick.exercise, ctx.experience),
     });
   });
@@ -102,7 +109,14 @@ export function buildSession(template: SessionTemplate, ctx: SessionContext): Ge
 
   const units: PlannedExercise[][] = [];
   if (ctx.focus === 'endurance') {
-    for (let i = 0; i < accessories.length; i += 2) units.push(accessories.slice(i, i + 2));
+    // Superset rep exercises in pairs; interval work runs on its own clock, so it stays single.
+    let waiting: PlannedExercise | null = null;
+    for (const p of accessories) {
+      if (p.scheme.format !== 'reps') units.push([p]);
+      else if (waiting) { units.push([waiting, p]); waiting = null; }
+      else waiting = p;
+    }
+    if (waiting) units.push([waiting]);
   } else {
     accessories.forEach((p) => units.push([p]));
   }

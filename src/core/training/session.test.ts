@@ -143,3 +143,33 @@ describe('harder variations', () => {
   });
 });
 
+describe('isolation moves in main slots', () => {
+  it('plans a dumbbell pullover as an accessory, not a heavy strength lift', () => {
+    const pulls = SPLITS.flatMap((sp) => sp.sessions).map((t) => buildSession(t, { ...ctx, focus: 'strength', equipment: 'dumbbells' }))
+      .flatMap((s) => [...s.exercises, ...s.extra]).filter((p) => p.exercise.id === 'vpl-db-pullover');
+    expect(pulls.length).toBeGreaterThan(0);
+    for (const p of pulls) {
+      expect(p.slot.role).toBe('accessory');
+      expect(p.scheme.repsLow).toBeGreaterThanOrEqual(6);
+    }
+  });
+});
+
+describe('endurance supersets', () => {
+  it('never pairs interval work with a rep exercise', () => {
+    for (const equipment of EQUIPMENT_LEVELS) {
+      for (const sp of SPLITS) {
+        for (const t of sp.sessions) {
+          const s = buildSession(t, { ...ctx, focus: 'endurance', equipment, sessionMinutes: 75 });
+          for (const p of [...s.exercises, ...s.extra]) {
+            if (!p.supersetWith) continue;
+            const partner = [...s.exercises, ...s.extra].find((q) => q.exercise.id === p.supersetWith)!;
+            expect(partner.scheme.format, `${sp.id}/${t.id}/${p.exercise.id}`).toBe(p.scheme.format);
+            expect(p.scheme.format).toBe('reps');
+          }
+        }
+      }
+    }
+  });
+});
+
