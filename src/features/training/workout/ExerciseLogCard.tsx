@@ -83,6 +83,8 @@ export function ExerciseLogCard({ logged, index, units, history, suggestion, pla
           aria-label={`Swap ${name}`} value={logged.exerciseId} onChange={(e) => onSwap(e.target.value)}
           className="mt-2 min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-sm dark:border-slate-700 dark:bg-slate-900"
         >
+          {/* Equipment may have changed since the workout started; keep showing what is being logged. */}
+          {!planned.options.some((o) => o.id === logged.exerciseId) && <option value={logged.exerciseId}>{name}</option>}
           {planned.options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
         </select>
       )}
