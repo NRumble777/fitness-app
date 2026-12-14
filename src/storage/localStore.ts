@@ -1,8 +1,9 @@
 import { parseCustomTargets, type CustomTargets } from '../core/customTargets';
 import type { SavedSlot } from '../core/mealMatcher';
 import { parseProfile, type Profile } from '../core/profile';
-import { parseGoEasy, parsePhysioChecks } from '../core/physio/parse';
-import { MAX_CHECKS, type GoEasy, type PhysioCheck } from '../core/physio/types';
+import { parseGoEasy, parseRoutines } from '../core/physio/parse';
+import { MAX_ACTIVE, MAX_ENDED } from '../core/physio/routine';
+import type { GoEasy, Routine } from '../core/physio/types';
 import { parseActiveWorkout, parseWorkouts } from '../core/training/log/parse';
 import type { ActiveWorkout, WorkoutLog } from '../core/training/log/types';
 import { parseTrainingSettings, type TrainingSettings } from '../core/training/settings';
@@ -10,7 +11,7 @@ import { parseTrainingSettings, type TrainingSettings } from '../core/training/s
 export const STORAGE_KEY = 'fitness-app';
 /** Holds the last unreadable copy of saved data, so starting fresh never destroys it. */
 export const BACKUP_KEY = 'fitness-app-backup';
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
@@ -25,7 +26,7 @@ export interface AppData {
   training: TrainingSettings | null;
   workouts: WorkoutLog[];
   activeWorkout: ActiveWorkout | null;
-  physioChecks: PhysioCheck[];
+  routines: Routine[];
   goEasy: GoEasy[];
 }
 
@@ -33,8 +34,10 @@ export type LoadStatus = 'ok' | 'fresh' | 'recovered' | 'newer' | 'unavailable';
 
 export const emptyData = (): AppData => ({
   schemaVersion: SCHEMA_VERSION, profile: null, disclaimerAcknowledged: false, savedPlan: null, customTargets: null, training: null, workouts: [], activeWorkout: null,
-  physioChecks: [], goEasy: [],
+  routines: [], goEasy: [],
 });
+
+type Raw = Record<string, unknown>;
 
 /** Each entry upgrades data from version N to N + 1. Add one whenever SCHEMA_VERSION increases. */
 const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<string, unknown>> = {
@@ -53,6 +56,16 @@ const MIGRATIONS: Record<number, (data: Record<string, unknown>) => Record<strin
     training: d.training && typeof d.training === 'object' ? { ...(d.training as object), deloadPromptDismissed: null } : d.training,
   }),
   4: (d) => ({ ...d, schemaVersion: 5, physioChecks: [], goEasy: [] }),
+  5: (d) => ({
+    ...d,
+    schemaVersion: 6,
+    physioChecks: undefined,
+    routines: [],
+    // v5 stored go-easy entries by `area`; the old catch-all "strain" area is dropped when parsed.
+    goEasy: Array.isArray(d.goEasy)
+      ? d.goEasy.map((g) => (g && typeof g === 'object' && 'area' in g ? { region: (g as Raw).area, until: (g as Raw).until } : g))
+      : [],
+  }),
 };
 
 export function getStorage(): KeyValueStore | null {
@@ -102,7 +115,7 @@ export function migrate(raw: unknown): AppData | null {
     training: d.training == null ? null : parseTrainingSettings(d.training),
     workouts: parseWorkouts(d.workouts),
     activeWorkout: d.activeWorkout == null ? null : parseActiveWorkout(d.activeWorkout),
-    physioChecks: parsePhysioChecks(d.physioChecks),
+    routines: parseRoutines(d.routines),
     goEasy: parseGoEasy(d.goEasy),
   };
 }
@@ -127,11 +140,13 @@ export function loadData(store: KeyValueStore | null): { data: AppData; status: 
   const data = migrate(parsed);
   if (data) {
     // Workouts that fail validation are dropped; keep a copy of the raw data so nothing is lost for good.
-    const r = parsed as { workouts?: unknown; activeWorkout?: unknown; physioChecks?: unknown; goEasy?: unknown };
+    const r = parsed as { workouts?: unknown; activeWorkout?: unknown; physioChecks?: unknown; routines?: unknown; goEasy?: unknown };
     const count = (v: unknown) => (Array.isArray(v) ? v.length : 0);
     const dropped = data.workouts.length < count(r.workouts)
       || (r.activeWorkout != null && data.activeWorkout === null)
-      || data.physioChecks.length < Math.min(count(r.physioChecks), MAX_CHECKS)
+      // Version 5 triage checks are no longer used; keep a copy of them.
+      || count(r.physioChecks) > 0
+      || data.routines.length < Math.min(count(r.routines), MAX_ACTIVE + MAX_ENDED)
       || data.goEasy.length < count(r.goEasy);
     if (dropped) {
       try {

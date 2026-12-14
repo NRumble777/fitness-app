@@ -12,7 +12,7 @@ const full: AppData = {
   training: null,
   workouts: [],
   activeWorkout: null,
-  physioChecks: [],
+  routines: [],
   goEasy: [],
 };
 const storeWith = (raw: string) => { const s = new MemoryStorage(); s.setItem(STORAGE_KEY, raw); return s; };
@@ -91,16 +91,16 @@ describe('export / import', () => {
 describe('schema v2: custom targets', () => {
   const v1 = { schemaVersion: 1, profile: baseProfile, disclaimerAcknowledged: true, savedPlan: null };
 
-  it('is at schema version 5', () => {
-    expect(SCHEMA_VERSION).toBe(5);
+  it('is at schema version 6', () => {
+    expect(SCHEMA_VERSION).toBe(6);
   });
   it('migrates version 1 saved data, adding empty custom targets', () => {
     expect(loadData(storeWith(JSON.stringify(v1)))).toEqual({
-      data: { ...v1, schemaVersion: 5, customTargets: null, training: null, workouts: [], activeWorkout: null, physioChecks: [], goEasy: [] }, status: 'ok',
+      data: { ...v1, schemaVersion: 6, customTargets: null, training: null, workouts: [], activeWorkout: null, routines: [], goEasy: [] }, status: 'ok',
     });
   });
   it('migrates version 1 import files', () => {
-    expect(importData(JSON.stringify(v1))).toEqual({ ...v1, schemaVersion: 5, customTargets: null, training: null, workouts: [], activeWorkout: null, physioChecks: [], goEasy: [] });
+    expect(importData(JSON.stringify(v1))).toEqual({ ...v1, schemaVersion: 6, customTargets: null, training: null, workouts: [], activeWorkout: null, routines: [], goEasy: [] });
   });
   it.each([
     { mode: 'percent', kcal: 2400, proteinPct: 30, carbsPct: 45, fatPct: 25 },
@@ -125,7 +125,7 @@ describe('schema v3: training', () => {
   const v2 = { schemaVersion: 2, profile: legacyProfile, disclaimerAcknowledged: true, savedPlan: null, customTargets: null };
 
   it('migrates v2 saved data and imports, adding empty training fields', () => {
-    const expected = { ...v2, schemaVersion: 5, profile: baseProfile, training: null, workouts: [], activeWorkout: null, physioChecks: [], goEasy: [] };
+    const expected = { ...v2, schemaVersion: 6, profile: baseProfile, training: null, workouts: [], activeWorkout: null, routines: [], goEasy: [] };
     expect(loadData(storeWith(JSON.stringify(v2)))).toEqual({ data: expected, status: 'ok' });
     expect(importData(JSON.stringify(v2))).toEqual(expected);
   });
@@ -156,7 +156,7 @@ describe('schema v4: workouts', () => {
     const v3 = { ...full, schemaVersion: 3, training, workouts: undefined, activeWorkout: undefined };
     const r = loadData(storeWith(JSON.stringify(v3)));
     expect(r.status).toBe('ok');
-    expect(r.data).toMatchObject({ schemaVersion: 5, workouts: [], activeWorkout: null, training: { ...training, deloadPromptDismissed: null } });
+    expect(r.data).toMatchObject({ schemaVersion: 6, workouts: [], activeWorkout: null, training: { ...training, deloadPromptDismissed: null } });
   });
   it('round-trips workouts and an active workout', () => {
     const s = new MemoryStorage();
@@ -184,22 +184,40 @@ describe('dropped workouts', () => {
   });
 });
 
-describe('schema v5: physio', () => {
-  const check = { id: 'c1', date: '2026-12-14', area: 'knee', outcome: 'self', action: null, warningSigns: [], reasons: [], answers: { pain: 3 } } as const;
+describe('schema v6: physio routines', () => {
+  const v5 = { ...full, schemaVersion: 5, routines: undefined, physioChecks: [] as unknown[], goEasy: [] as unknown[] };
+  const routine = { id: 'r1', region: 'knee', problem: 'tight', startDate: '2026-12-14', holdDays: 0, doneDates: ['2026-12-14'], status: 'active' } as const;
 
-  it('migrates v4 data with empty physio fields', () => {
-    const r = loadData(storeWith(JSON.stringify({ ...full, schemaVersion: 4, physioChecks: undefined, goEasy: undefined })));
-    expect(r).toMatchObject({ status: 'ok', data: { schemaVersion: 5, physioChecks: [], goEasy: [] } });
+  it('migrates v4 data through to v6', () => {
+    const r = loadData(storeWith(JSON.stringify({ ...full, schemaVersion: 4, routines: undefined })));
+    expect(r).toMatchObject({ status: 'ok', data: { schemaVersion: 6, routines: [], goEasy: [] } });
   });
-  it('round-trips checks and go-easy entries', () => {
-    const s = new MemoryStorage();
-    saveData({ ...full, physioChecks: [structuredClone(check)], goEasy: [{ area: 'knee', until: '2026-12-28' }] } as unknown as AppData, s);
-    expect(loadData(s).data).toMatchObject({ physioChecks: [check], goEasy: [{ area: 'knee', until: '2026-12-28' }] });
-  });
-  it('backs up data when a check or go-easy entry is dropped', () => {
-    const raw = JSON.stringify({ ...full, physioChecks: [check, { bad: true }], goEasy: [] });
+  it('migrates v5 data, renaming go-easy areas and backing up old checks', () => {
+    const raw = JSON.stringify({
+      ...v5, physioChecks: [{ id: 'c1' }],
+      goEasy: [{ area: 'knee', until: '2026-12-28' }, { area: 'strain', until: '2026-12-28' }],
+    });
     const s = storeWith(raw);
-    expect(loadData(s).data.physioChecks).toHaveLength(1);
+    const r = loadData(s);
+    expect(r.status).toBe('ok');
+    expect(r.data).toMatchObject({ schemaVersion: 6, routines: [], goEasy: [{ region: 'knee', until: '2026-12-28' }] });
+    expect('physioChecks' in r.data).toBe(false);
+    expect(s.getItem(BACKUP_KEY)).toBe(raw);
+  });
+  it('migrates empty v5 physio data without a backup', () => {
+    const s = storeWith(JSON.stringify(v5));
+    expect(loadData(s).data).toMatchObject({ schemaVersion: 6, routines: [], goEasy: [] });
+    expect(s.getItem(BACKUP_KEY)).toBeNull();
+  });
+  it('round-trips routines and go-easy entries', () => {
+    const s = new MemoryStorage();
+    saveData({ ...full, routines: [structuredClone(routine)], goEasy: [{ region: 'calf', until: '2026-12-28' }] } as unknown as AppData, s);
+    expect(loadData(s).data).toMatchObject({ routines: [routine], goEasy: [{ region: 'calf', until: '2026-12-28' }] });
+  });
+  it('backs up data when a routine is dropped', () => {
+    const raw = JSON.stringify({ ...full, routines: [routine, { bad: true }] });
+    const s = storeWith(raw);
+    expect(loadData(s).data.routines).toHaveLength(1);
     expect(s.getItem(BACKUP_KEY)).toBe(raw);
   });
 });

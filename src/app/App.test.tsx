@@ -33,7 +33,7 @@ describe('AppShell', () => {
   it('opens the Physio tab', async () => {
     renderWithStorage(<AppShell />, { disclaimerAcknowledged: true });
     await userEvent.click(screen.getByRole('link', { name: /Physio/ }));
-    expect(await screen.findByRole('button', { name: 'Start check' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Physio' })).toBeInTheDocument();
   });
 
   it('warns when storage is unavailable', () => {

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { CustomTargets } from '../core/customTargets';
+import type { Routine } from '../core/physio/types';
 import { STORAGE_KEY } from '../storage/localStore';
 import { baseProfile, profileWith } from '../test/fixtures';
 import { renderWithStorage, stored } from '../test/render';
@@ -100,31 +101,42 @@ describe('AppState workouts', () => {
 });
 
 describe('AppState physio', () => {
-  const check = (id: string) => ({ id, date: '2026-12-14', area: 'knee' as const, outcome: 'self' as const, action: null, warningSigns: [], reasons: [], answers: {} });
+  const routine = (o: Partial<Routine> = {}): Routine =>
+    ({ id: 'a', region: 'knee', problem: 'tight', startDate: '2026-12-14', holdDays: 0, doneDates: [], status: 'active', ...o });
 
-  it('saves checks newest first, deletes them and sets go-easy entries', async () => {
+  it('starts routines and sets go easy, except for soreness', async () => {
     const { storage } = renderWithStorage(
       <>
-        <Dispatcher action={{ type: 'savePhysioCheck', check: check('b') }} />
-        <Dispatcher action={{ type: 'deletePhysioCheck', id: 'a' }} />
-        <Dispatcher action={{ type: 'setGoEasy', goEasy: [{ area: 'knee', until: '2026-12-28' }] }} />
+        <Dispatcher action={{ type: 'startRoutine', routine: routine(), today: '2026-12-14' }} />
+        <Dispatcher action={{ type: 'startRoutine', routine: routine({ id: 'b', region: 'calf', problem: 'soreness' }), today: '2026-12-14' }} />
       </>,
-      { disclaimerAcknowledged: true, profile: baseProfile, physioChecks: [check('a')] },
+      { disclaimerAcknowledged: true, profile: baseProfile },
     );
-    const [save, del, easy] = screen.getAllByRole('button', { name: 'go' });
-    await userEvent.click(save);
-    expect(stored(storage).physioChecks.map((c) => c.id)).toEqual(['b', 'a']);
-    await userEvent.click(del);
-    expect(stored(storage).physioChecks.map((c) => c.id)).toEqual(['b']);
-    await userEvent.click(easy);
-    expect(stored(storage).goEasy).toEqual([{ area: 'knee', until: '2026-12-28' }]);
+    const [knee, calf] = screen.getAllByRole('button', { name: 'go' });
+    await userEvent.click(knee);
+    expect(stored(storage).routines.map((r) => r.id)).toEqual(['a']);
+    expect(stored(storage).goEasy).toEqual([{ region: 'knee', until: '2026-12-28' }]);
+    await userEvent.click(calf);
+    expect(stored(storage).routines.map((r) => r.id)).toEqual(['b', 'a']);
+    expect(stored(storage).goEasy).toEqual([{ region: 'knee', until: '2026-12-28' }]);
   });
-  it('caps saved checks at 50', async () => {
-    const many = Array.from({ length: 50 }, (_, i) => check(`c${i}`));
-    const { storage } = renderWithStorage(<Dispatcher action={{ type: 'savePhysioCheck', check: check('new') }} />,
-      { disclaimerAcknowledged: true, profile: baseProfile, physioChecks: many });
-    await userEvent.click(screen.getByRole('button', { name: 'go' }));
-    expect(stored(storage).physioChecks).toHaveLength(50);
-    expect(stored(storage).physioChecks[0].id).toBe('new');
+
+  it('updates, ends and deletes routines, releasing go easy on end', async () => {
+    const { storage } = renderWithStorage(
+      <>
+        <Dispatcher action={{ type: 'updateRoutine', routine: routine({ holdDays: 3 }) }} />
+        <Dispatcher action={{ type: 'endRoutine', id: 'a', today: '2026-12-20' }} />
+        <Dispatcher action={{ type: 'deleteRoutine', id: 'a' }} />
+      </>,
+      { disclaimerAcknowledged: true, profile: baseProfile, routines: [routine()], goEasy: [{ region: 'knee', until: '2026-12-28' }] },
+    );
+    const [update, end, del] = screen.getAllByRole('button', { name: 'go' });
+    await userEvent.click(update);
+    expect(stored(storage).routines[0].holdDays).toBe(3);
+    await userEvent.click(end);
+    expect(stored(storage).routines[0]).toMatchObject({ status: 'ended', endedDate: '2026-12-20' });
+    expect(stored(storage).goEasy).toEqual([]);
+    await userEvent.click(del);
+    expect(stored(storage).routines).toEqual([]);
   });
 });
