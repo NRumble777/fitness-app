@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useAppState } from '../../../app/AppState';
 import type { Profile } from '../../../core/profile';
-import { toLocalDate } from '../../../core/training/dates';
 import { weeklySets } from '../../../core/training/log/records';
 import type { WorkoutLog } from '../../../core/training/log/types';
 import { getExercise } from '../../../data/exercises';
 import { getSplit } from '../../../data/splits';
 import { BarChart } from '../charts/BarChart';
 import { countOf, formatSets, longDate, shortDate } from '../format';
+import { useToday } from '../../../app/useToday';
 
 const btn = 'min-h-11 rounded-lg border border-slate-300 px-3 text-sm dark:border-slate-700';
 const PAGE = 20;
@@ -21,7 +21,7 @@ export function HistoryView({ profile, onOpenExercise, onLogPast, onEdit }: {
 }) {
   const { data, dispatch } = useAppState();
   const [shown, setShown] = useState(PAGE);
-  const today = toLocalDate(new Date());
+  const today = useToday();
   const points = weeklySets(data.workouts, today).map((wk) => ({
     label: shortDate(wk.weekStart), value: wk.sets, tooltip: `Week of ${shortDate(wk.weekStart)} · ${countOf(wk.sets, 'set')}`,
   }));

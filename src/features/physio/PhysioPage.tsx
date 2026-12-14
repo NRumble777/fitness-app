@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAppState } from '../../app/AppState';
-import { toLocalDate } from '../../core/training/dates';
 import { PhysioHome } from './PhysioHome';
 import { RoutineFlow } from './RoutineFlow';
 import { RoutineView } from './RoutineView';
+import { useToday } from '../../app/useToday';
 
 type View = { kind: 'home' } | { kind: 'flow'; run: number } | { kind: 'routine'; id: string };
 
 export function PhysioPage() {
   const { data } = useAppState();
   const [view, setView] = useState<View>({ kind: 'home' });
-  const today = toLocalDate(new Date());
+  const today = useToday();
   const heading = useRef<HTMLHeadingElement>(null);
   const returned = useRef(false);
   const home = () => {

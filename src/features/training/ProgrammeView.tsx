@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useAppState } from '../../app/AppState';
 import type { Profile } from '../../core/profile';
 import { blockWeek } from '../../core/training/block';
-import { toLocalDate, weekdayIndex } from '../../core/training/dates';
+import { weekdayIndex } from '../../core/training/dates';
 import { currentBlockStart, deloadNowStartDate, shouldPromptDeload } from '../../core/training/log/deload';
 import { startWorkout } from '../../core/training/log/workout';
 import { highlightedIndex, rollingPosition, weeklySchedule, WEEKDAYS } from '../../core/training/schedule';
@@ -15,6 +15,7 @@ import { GoEasyNotices } from '../physio/GoEasyNotices';
 import { FOCUS_LABEL } from './labels';
 import { ProgrammeSetup } from './ProgrammeSetup';
 import { SessionCard } from './SessionCard';
+import { useToday } from '../../app/useToday';
 
 const buttonClass = 'min-h-11 rounded-lg border border-slate-300 px-4 dark:border-slate-700';
 const primary = 'min-h-11 rounded-lg bg-emerald-700 px-4 font-semibold text-white hover:bg-emerald-800';
@@ -39,7 +40,7 @@ export function ProgrammeView({ profile, settings, workoutActive, onStarted, onR
   const [editing, setEditing] = useState(false);
   const split = getSplit(settings.splitId)!;
   const experience = profile.experience!;
-  const today = toLocalDate(new Date());
+  const today = useToday();
   const block = blockWeek(settings.startDate, today, experience);
   const ctx = sessionContextFor(profile, settings, block.deload);
   const update = (next: Partial<TrainingSettings>) => dispatch({ type: 'setTraining', training: { ...settings, ...next } });

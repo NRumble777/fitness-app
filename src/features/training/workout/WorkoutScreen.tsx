@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { useAppState } from '../../../app/AppState';
+import { useToday } from '../../../app/useToday';
 import type { Profile } from '../../../core/profile';
-import { toLocalDate } from '../../../core/training/dates';
 import { newBests } from '../../../core/training/log/records';
 import { isStalled, suggestNext } from '../../../core/training/log/suggest';
 import type { ActiveWorkout, LoggedExercise } from '../../../core/training/log/types';
@@ -47,6 +47,8 @@ export function WorkoutScreen({ profile, settings, onMinimise, onFinished, onOpe
     return () => clearInterval(t);
   }, []);
 
+  const today = useToday();
+
   // The parent normally unmounts this screen once the workout is cleared; render nothing in between.
   if (!data.activeWorkout) return null;
   const active: ActiveWorkout = data.activeWorkout;
@@ -54,7 +56,6 @@ export function WorkoutScreen({ profile, settings, onMinimise, onFinished, onOpe
   const template = split.sessions.find((s) => s.id === active.sessionId);
   const session = template ? buildSession(template, sessionContextFor(profile, settings, active.deload)) : null;
   const plannedByKey = new Map([...(session?.exercises ?? []), ...(session?.extra ?? [])].map((p) => [p.key, p]));
-  const today = toLocalDate(new Date());
   const sctx = suggestContextFor(profile, settings, today, active.deload);
   const index = Math.min(current, active.exercises.length - 1);
   const logged = active.exercises[index];

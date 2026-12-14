@@ -1,12 +1,13 @@
 import { useAppState } from '../../app/AppState';
+import { useToday } from '../../app/useToday';
 import { activeGoEasy, removeGoEasy } from '../../core/physio/goEasy';
-import { toLocalDate } from '../../core/training/dates';
 import { REGION_PHRASE } from '../../data/softTissue';
 import { longDate } from '../training/format';
 
 export function GoEasyNotices() {
   const { data, dispatch } = useAppState();
-  const active = activeGoEasy(data.goEasy, toLocalDate(new Date()));
+  const today = useToday();
+  const active = activeGoEasy(data.goEasy, today);
   if (active.length === 0) return null;
   return (
     <div className="space-y-2">

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useAppState } from '../../../app/AppState';
 import type { Profile } from '../../../core/profile';
 import { blockWeek } from '../../../core/training/block';
-import { isValidDate, toLocalDate } from '../../../core/training/dates';
+import { isValidDate } from '../../../core/training/dates';
 import type { WorkoutLog } from '../../../core/training/log/types';
 import { buildWorkout, completedOnly, MAX_DURATION_MIN } from '../../../core/training/log/workout';
 import { buildSession } from '../../../core/training/session';
@@ -10,6 +10,7 @@ import type { TrainingSettings } from '../../../core/training/settings';
 import { getSplit } from '../../../data/splits';
 import { sessionContextFor, suggestContextFor } from '../context';
 import { ExerciseLogCard } from './ExerciseLogCard';
+import { useToday } from '../../../app/useToday';
 
 const field = 'mt-1 block min-h-11 rounded-lg border border-slate-300 bg-white px-3 dark:border-slate-700 dark:bg-slate-900';
 const btn = 'min-h-11 rounded-lg border border-slate-300 px-4 dark:border-slate-700';
@@ -18,7 +19,7 @@ export function PastWorkoutEditor({ profile, settings, existing, onClose }: {
   profile: Profile; settings: TrainingSettings; existing: WorkoutLog | null; onClose: () => void;
 }) {
   const { data, dispatch } = useAppState();
-  const today = toLocalDate(new Date());
+  const today = useToday();
   const split = getSplit(settings.splitId)!;
   const trainingSessions = split.sessions.filter((s) => s.kind === 'training');
   const history = data.workouts.filter((w) => w.id !== existing?.id);

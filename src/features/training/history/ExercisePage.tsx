@@ -1,7 +1,6 @@
 import { useAppState } from '../../../app/AppState';
 import type { Profile } from '../../../core/profile';
 import { blockWeek } from '../../../core/training/block';
-import { toLocalDate } from '../../../core/training/dates';
 import { bestOf, exerciseKind, exerciseSeries, type LogKind } from '../../../core/training/log/records';
 import { isStalled, suggestNext } from '../../../core/training/log/suggest';
 import { formatWeight, toDisplay, unitLabel } from '../../../core/training/log/units';
@@ -12,13 +11,14 @@ import { getSplit } from '../../../data/splits';
 import { LineChart } from '../charts/LineChart';
 import { sessionContextFor, suggestContextFor } from '../context';
 import { formatBest, formatSets, shortDate } from '../format';
+import { useToday } from '../../../app/useToday';
 
 export function ExercisePage({ exerciseId, profile, settings, onBack }: {
   exerciseId: string; profile: Profile; settings: TrainingSettings; onBack: () => void;
 }) {
   const { data } = useAppState();
   const units = profile.units;
-  const today = toLocalDate(new Date());
+  const today = useToday();
   const name = getExercise(exerciseId)?.name ?? 'Unknown exercise';
   const entries = data.workouts.flatMap((w) => w.exercises.filter((e) => e.exerciseId === exerciseId).map((e) => ({ w, e })));
   const kind: LogKind = entries.length ? exerciseKind(entries[0].e) : 'weighted';
