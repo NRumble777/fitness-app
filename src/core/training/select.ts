@@ -1,4 +1,4 @@
-import { EQUIPMENT_RANK, EXERCISES, equipmentAllows, type Exercise } from '../../data/exercises';
+import { EQUIPMENT_RANK, EXERCISES, equipmentAllows, getExercise, type Exercise } from '../../data/exercises';
 import type { SlotTemplate } from '../../data/splits';
 import { bmi, type Equipment, type Experience, type Profile } from '../profile';
 
@@ -10,10 +10,19 @@ export const isLowImpact = (p: Profile) =>
 /** Pregnant or breastfeeding: avoid exercises done lying on the back or front. */
 export const avoidsLying = (p: Profile) => p.sex === 'female' && p.pregnantOrBreastfeeding;
 
+/** Beginners stay at levels 1–2; everyone else can reach level 3. */
+export const maxLevelFor = (experience: Experience) => (experience === 'beginner' ? 2 : 3);
+
+/** The next harder variation, if it is within the user's level. */
+export function harderFor(exercise: Exercise, experience: Experience): Exercise | null {
+  const harder = exercise.harder ? getExercise(exercise.harder) : undefined;
+  return harder && harder.level <= maxLevelFor(experience) ? harder : null;
+}
+
 export const slotKey = (sessionId: string, index: number) => `${sessionId}:${index}`;
 
 export function candidatesFor(slot: SlotTemplate, ctx: SelectionContext): Exercise[] {
-  const maxLevel = ctx.experience === 'beginner' ? 2 : 3;
+  const maxLevel = maxLevelFor(ctx.experience);
   const preferred = slot.role === 'main' ? 'compound' : 'isolation';
   const all = EXERCISES.filter((e) =>
     e.pattern === slot.pattern

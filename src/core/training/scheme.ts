@@ -1,4 +1,5 @@
-import { getExercise, type Exercise, type Pattern } from '../../data/exercises';
+import type { Exercise, Pattern } from '../../data/exercises';
+import { harderFor } from './select';
 import type { Experience } from '../profile';
 import type { TrainingFocus } from './settings';
 
@@ -64,13 +65,13 @@ export function progressionText(
     return 'When it starts to feel easier, add a round or work a little harder in each interval.';
   }
   if (exercise.timed) {
-    const harder = exercise.harder ? getExercise(exercise.harder) : undefined;
+    const harder = harderFor(exercise, experience);
     const hold = `When you can hold ${scheme.repsHigh * 3} s on every set`;
     if (harder) return `${hold}, move to ${harder.name}.`;
     return `${hold}, hold a little longer${exercise.equipment === 'bodyweight' ? ' or slow your breathing and brace harder' : ' or use a heavier weight'}.`;
   }
   if (exercise.equipment === 'bodyweight') {
-    const harder = exercise.harder ? getExercise(exercise.harder) : undefined;
+    const harder = harderFor(exercise, experience);
     if (harder) return `When you can do ${scheme.repsHigh} reps on every set, move to ${harder.name}.`;
     return `When every set reaches the top of the range, slow the lowering or add a pause to make it harder.`;
   }

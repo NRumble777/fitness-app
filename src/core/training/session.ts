@@ -3,7 +3,7 @@ import type { SessionTemplate, SlotTemplate } from '../../data/splits';
 import type { Equipment, Experience } from '../profile';
 import { buildCooldown, buildRecovery, buildWarmup, RAMP_UP, RECOVERY_MINUTES, type DrillItem } from './mobility';
 import { deloadScheme, minSets, progressionText, schemeFor, type Scheme } from './scheme';
-import { candidatesFor, pickExercise, slotKey } from './select';
+import { candidatesFor, harderFor, pickExercise, slotKey } from './select';
 import type { SessionMinutes, TrainingFocus } from './settings';
 
 export interface SessionContext {
@@ -26,6 +26,8 @@ export interface PlannedExercise {
   scheme: Scheme;
   progression: string;
   supersetWith: string | null;
+  /** The next harder variation within the user's level, if any. */
+  harder?: Exercise | null;
 }
 
 export interface GeneratedSession {
@@ -82,6 +84,7 @@ export function buildSession(template: SessionTemplate, ctx: SessionContext): Ge
     planned.push({
       key, slot, options, exercise: pick.exercise, swapped: pick.swapped, scheme,
       progression: progressionText(pick.exercise, ctx.focus, ctx.experience, scheme, slot.role), supersetWith: null,
+      harder: harderFor(pick.exercise, ctx.experience),
     });
   });
 

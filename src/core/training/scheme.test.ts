@@ -50,6 +50,12 @@ describe('progressionText', () => {
     expect(progressionText(pushUp, 'hypertrophy', 'beginner', schemeFor('hypertrophy', 'main', 'beginner', false)))
       .toBe('When you can do 10 reps on every set, move to Deficit push-up.');
   });
+  it('only points to a harder variation the user is allowed', () => {
+    const deficit = getExercise('hp-deficit-push-up')!;
+    const scheme = schemeFor('hypertrophy', 'main', 'beginner', false);
+    expect(progressionText(deficit, 'hypertrophy', 'beginner', scheme)).not.toMatch(/Archer/);
+    expect(progressionText(deficit, 'hypertrophy', 'intermediate', scheme)).toMatch(/move to Archer push-up/);
+  });
   it('makes top-of-ladder bodyweight moves harder without weight', () => {
     const plank = getExercise('co-plank')!;
     expect(progressionText(plank, 'hypertrophy', 'beginner', schemeFor('hypertrophy', 'accessory', 'beginner', false)))

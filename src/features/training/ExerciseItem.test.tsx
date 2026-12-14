@@ -29,6 +29,16 @@ describe('ExerciseItem', () => {
     expect(screen.queryByText(/reps in reserve/)).not.toBeInTheDocument();
     expect(screen.getByText(/stop before your form breaks/)).toBeInTheDocument();
   });
+  it('shows the harder option only when the plan allows it', () => {
+    const deficit = planned('hp-deficit-push-up');
+    const { unmount } = renderWithStorage(<ul><ExerciseItem planned={{ ...deficit, harder: null }} onSwap={vi.fn()} /></ul>,
+      { disclaimerAcknowledged: true, profile: baseProfile });
+    expect(screen.queryByText(/Harder:/)).not.toBeInTheDocument();
+    unmount();
+    renderWithStorage(<ul><ExerciseItem planned={{ ...deficit, harder: getExercise('hp-archer-push-up')! }} onSwap={vi.fn()} /></ul>,
+      { disclaimerAcknowledged: true, profile: baseProfile });
+    expect(screen.getByText('Harder: Archer push-up')).toBeInTheDocument();
+  });
   it('keeps reps in reserve for rep exercises', () => {
     renderWithStorage(<ul><ExerciseItem planned={planned('hp-bench-press')} onSwap={vi.fn()} /></ul>, { disclaimerAcknowledged: true, profile: baseProfile });
     expect(screen.getByText(/reps in reserve/)).toBeInTheDocument();

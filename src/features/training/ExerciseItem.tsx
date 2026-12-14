@@ -22,7 +22,7 @@ export function ExerciseItem({ planned, onSwap, onHistory }: {
   const goEasyNote = useGoEasyNote(planned.exercise.pattern);
   const { exercise, scheme, supersetWith } = planned;
   const easier = exercise.easier ? getExercise(exercise.easier) : undefined;
-  const harder = exercise.harder ? getExercise(exercise.harder) : undefined;
+  const harder = planned.harder ?? null;
   const partner = supersetWith ? getExercise(supersetWith) : undefined;
   return (
     <li className="rounded-lg border border-slate-200 p-3 dark:border-slate-800">

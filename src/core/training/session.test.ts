@@ -124,3 +124,22 @@ describe('equipment tier', () => {
   });
 });
 
+describe('harder variations', () => {
+  it('offers only harder moves within the user\'s level', () => {
+    for (const experience of EXPERIENCES) {
+      const max = experience === 'beginner' ? 2 : 3;
+      for (const split of SPLITS) {
+        for (const t of split.sessions) {
+          const s = buildSession(t, { ...ctx, experience, equipment: 'bodyweight' });
+          for (const p of [...s.exercises, ...s.extra]) {
+            if (p.harder) expect(p.harder.level, `${experience}/${p.exercise.id}`).toBeLessThanOrEqual(max);
+          }
+        }
+      }
+    }
+    const withHarder = buildSession(session('full-body-3', 0), { ...ctx, experience: 'intermediate', equipment: 'bodyweight' })
+      .exercises.find((p) => p.exercise.harder);
+    expect(withHarder?.harder).toBeTruthy();
+  });
+});
+
