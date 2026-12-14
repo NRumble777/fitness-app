@@ -34,7 +34,7 @@ export function Layout({ route, children }: { route: Route; children: ReactNode 
       <div className="flex-1 pb-20 md:pb-0">
         <main className="mx-auto max-w-3xl px-4 py-6">{children}</main>
         <footer className="mx-auto max-w-3xl px-4 pb-6 text-sm text-slate-600 dark:text-slate-400">
-          General guidance, not medical advice. Speak to a healthcare professional before making big changes to your diet or exercise.
+          General guidance, not medical advice. Speak to a healthcare professional before making changes to your diet or exercise.
         </footer>
       </div>
     </div>

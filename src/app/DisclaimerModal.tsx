@@ -13,7 +13,7 @@ export function DisclaimerModal({ onAcknowledge }: { onAcknowledge: () => void }
           does not replace a doctor, registered dietitian or physiotherapist.
         </p>
         <p className="mt-3">
-          Speak to a healthcare professional before making big changes to your diet or exercise, especially if you have a
+          Speak to a healthcare professional before making changes to your diet or exercise, especially if you have a
           medical condition, are pregnant or breastfeeding, or have a history of disordered eating.
         </p>
         <p className="mt-3">Everything you enter stays on this device. Nothing is sent to a server.</p>

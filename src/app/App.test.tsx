@@ -30,6 +30,20 @@ describe('AppShell', () => {
     expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument();
   });
 
+  it.each(['profile', 'nutrition', 'training', 'physio'])('keeps the medical caveat on the %s screen', async (route) => {
+    window.location.hash = `/${route}`;
+    renderWithStorage(<AppShell />, { disclaimerAcknowledged: true });
+    expect(screen.getByRole('contentinfo')).toHaveTextContent(
+      'General guidance, not medical advice. Speak to a healthcare professional before making changes to your diet or exercise.');
+  });
+
+  it('asks people to speak to a professional before making changes, in the first-launch disclaimer', () => {
+    renderWithStorage(<AppShell />);
+    expect(screen.getByRole('dialog')).toHaveTextContent(
+      'Speak to a healthcare professional before making changes to your diet or exercise');
+    expect(screen.getByRole('dialog')).toHaveTextContent('It is not medical advice');
+  });
+
   it('opens the Physio tab', async () => {
     renderWithStorage(<AppShell />, { disclaimerAcknowledged: true });
     await userEvent.click(screen.getByRole('link', { name: /Physio/ }));
