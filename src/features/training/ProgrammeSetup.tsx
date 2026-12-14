@@ -30,10 +30,14 @@ export function ProgrammeSetup({ profile, initial, onDone }: { profile: Profile;
     onDone?.();
   }
 
+  const outdated = current && !compatibleSplits(days).includes(current) ? current : null;
+  const trainingDays = (id: string) => getSplit(id)!.sessions.filter((t) => t.kind === 'training').length;
   const splitOptions = splits.map((s) => ({
     value: s.id,
-    label: s.id === recommended ? `${s.name} (recommended)` : s.name,
-    hint: s.description,
+    label: s === outdated
+      ? `${s.name} (current, ${trainingDays(s.id)} ${trainingDays(s.id) === 1 ? 'day' : 'days'} a week)`
+      : s.id === recommended ? `${s.name} (recommended)` : s.name,
+    hint: s === outdated ? `Your current programme, set up for a different number of training days. ${s.description}` : s.description,
   }));
 
   return (

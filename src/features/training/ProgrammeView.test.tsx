@@ -52,6 +52,15 @@ describe('ProgrammeView', () => {
     expect(screen.getAllByRole('heading', { level: 3, name: 'Exercises' }).length).toBe(3);
   });
 
+  it('labels an old programme so two splits with the same name can be told apart', async () => {
+    setup(newSettings('full-body-2', 'hypertrophy', 60, today));
+    await userEvent.click(screen.getByRole('button', { name: 'Change programme' }));
+    const group = screen.getByRole('group', { name: 'Split' });
+    const labels = within(group).getAllByRole('radio').map((r) => r.closest('label')!.textContent ?? '');
+    expect(within(group).getByLabelText(/Full body \(current, 2 days a week\)/)).toBeChecked();
+    expect(new Set(labels).size).toBe(labels.length);
+  });
+
   it('shows the deload week', () => {
     setup(newSettings('full-body-3', 'hypertrophy', 60, addDays(today, -30)));
     expect(screen.getByText('Deload week')).toBeInTheDocument();
