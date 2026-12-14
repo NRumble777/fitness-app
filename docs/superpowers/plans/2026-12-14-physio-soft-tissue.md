@@ -1265,7 +1265,7 @@ In `src/core/physio/routine.ts`, nothing changes. `types.ts` re-exports `Routine
   - All tests pass.
   - Lint reports no errors.
   - `tsc` reports no errors.
-  - `grep -rn "triage\|physioChecks\|AREA_PHRASE" src` prints only `src/storage/localStore.ts`, which uses `physioChecks` in the migration and the backup check.
+  - `grep -rn "triage\|physioChecks\|AREA_PHRASE" src` prints only `src/storage/localStore.ts` and `src/storage/localStore.test.ts`, which use `physioChecks` in the v5 migration, the backup check and their tests.
 
 - [ ] **Step 7: Commit**
 
