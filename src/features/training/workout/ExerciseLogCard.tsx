@@ -7,6 +7,7 @@ import { MAX_REPS, MAX_WEIGHT_KG } from '../../../core/training/log/workout';
 import { getExercise } from '../../../data/exercises';
 import { formatRest } from '../ExerciseItem';
 import { formatSets, shortDate } from '../format';
+import { useGoEasyNote } from '../../physio/useGoEasy';
 import { NumberInput } from './NumberInput';
 
 const clamp = (n: number, max: number) => Math.min(max, Math.max(0, n));
@@ -31,6 +32,7 @@ export function ExerciseLogCard({ logged, index, units, history, suggestion, pla
   onHistory?: (exerciseId: string) => void;
 }) {
   const exercise = getExercise(logged.exerciseId);
+  const goEasyNote = useGoEasyNote(exercise?.pattern);
   const name = exercise?.name ?? 'Unknown exercise';
   const interval = logged.target.format === 'interval';
   const timed = logged.target.timed;
@@ -62,6 +64,7 @@ export function ExerciseLogCard({ logged, index, units, history, suggestion, pla
         )}
       </div>
       <p className="text-sm">{targetLine(logged.target)}</p>
+      {goEasyNote && <p className="mt-1 text-sm font-medium text-amber-800 dark:text-amber-300">{goEasyNote}</p>}
       {last && lastEntry && (
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Last: {formatSets(lastEntry, units)} ({shortDate(last.date)})</p>
       )}

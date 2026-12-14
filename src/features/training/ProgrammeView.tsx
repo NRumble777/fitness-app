@@ -11,6 +11,7 @@ import { buildSession } from '../../core/training/session';
 import type { TrainingSettings } from '../../core/training/settings';
 import { getSplit } from '../../data/splits';
 import { sessionContextFor, suggestContextFor } from './context';
+import { GoEasyNotices } from '../physio/GoEasyNotices';
 import { FOCUS_LABEL } from './labels';
 import { ProgrammeSetup } from './ProgrammeSetup';
 import { SessionCard } from './SessionCard';
@@ -88,6 +89,8 @@ export function ProgrammeView({ profile, settings, workoutActive, onStarted, onR
           <button type="button" onClick={restart} className={buttonClass}>Restart block</button>
         </div>
       </section>
+
+      <GoEasyNotices />
 
       {prompt && (
         <section aria-labelledby="deload-title" className="rounded-xl bg-amber-100 p-4 text-amber-950">

@@ -1,6 +1,7 @@
 import type { Scheme } from '../../core/training/scheme';
 import type { PlannedExercise } from '../../core/training/session';
 import { getExercise } from '../../data/exercises';
+import { useGoEasyNote } from '../physio/useGoEasy';
 
 export function formatRest(sec: number): string {
   return sec >= 120 ? `${sec / 60} min` : `${sec} s`;
@@ -15,6 +16,7 @@ export function formatScheme(s: Scheme, timed = false): string {
 export function ExerciseItem({ planned, onSwap, onHistory }: {
   planned: PlannedExercise; onSwap: (key: string, id: string | null) => void; onHistory?: (exerciseId: string) => void;
 }) {
+  const goEasyNote = useGoEasyNote(planned.exercise.pattern);
   const { exercise, scheme, supersetWith } = planned;
   const easier = exercise.easier ? getExercise(exercise.easier) : undefined;
   const harder = exercise.harder ? getExercise(exercise.harder) : undefined;
@@ -29,6 +31,7 @@ export function ExerciseItem({ planned, onSwap, onHistory }: {
         {formatScheme(scheme, exercise.timed)}
         {scheme.format === 'reps' && ` · rest ${formatRest(scheme.restSec)} · ${scheme.rir} reps in reserve`}
       </p>
+      {goEasyNote && <p className="mt-1 text-sm font-medium text-amber-800 dark:text-amber-300">{goEasyNote}</p>}
       <details className="mt-2 text-sm">
         <summary className="flex min-h-11 cursor-pointer items-center font-medium">How to</summary>
         <ul className="list-disc pl-5">{exercise.cues.map((c) => <li key={c}>{c}</li>)}</ul>
