@@ -98,3 +98,33 @@ describe('AppState workouts', () => {
     expect(storage.getItem(STORAGE_KEY)).toBeNull();
   });
 });
+
+describe('AppState physio', () => {
+  const check = (id: string) => ({ id, date: '2026-12-14', area: 'knee' as const, outcome: 'self' as const, action: null, warningSigns: [], reasons: [], answers: {} });
+
+  it('saves checks newest first, deletes them and sets go-easy entries', async () => {
+    const { storage } = renderWithStorage(
+      <>
+        <Dispatcher action={{ type: 'savePhysioCheck', check: check('b') }} />
+        <Dispatcher action={{ type: 'deletePhysioCheck', id: 'a' }} />
+        <Dispatcher action={{ type: 'setGoEasy', goEasy: [{ area: 'knee', until: '2026-12-28' }] }} />
+      </>,
+      { disclaimerAcknowledged: true, profile: baseProfile, physioChecks: [check('a')] },
+    );
+    const [save, del, easy] = screen.getAllByRole('button', { name: 'go' });
+    await userEvent.click(save);
+    expect(stored(storage).physioChecks.map((c) => c.id)).toEqual(['b', 'a']);
+    await userEvent.click(del);
+    expect(stored(storage).physioChecks.map((c) => c.id)).toEqual(['b']);
+    await userEvent.click(easy);
+    expect(stored(storage).goEasy).toEqual([{ area: 'knee', until: '2026-12-28' }]);
+  });
+  it('caps saved checks at 50', async () => {
+    const many = Array.from({ length: 50 }, (_, i) => check(`c${i}`));
+    const { storage } = renderWithStorage(<Dispatcher action={{ type: 'savePhysioCheck', check: check('new') }} />,
+      { disclaimerAcknowledged: true, profile: baseProfile, physioChecks: many });
+    await userEvent.click(screen.getByRole('button', { name: 'go' }));
+    expect(stored(storage).physioChecks).toHaveLength(50);
+    expect(stored(storage).physioChecks[0].id).toBe('new');
+  });
+});

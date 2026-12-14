@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useReducer, useState, type Dispatch, type ReactNode } from 'react';
 import type { CustomTargets } from '../core/customTargets';
+import { MAX_CHECKS, type GoEasy, type PhysioCheck } from '../core/physio/types';
 import type { Profile } from '../core/profile';
 import { removeWorkout, upsertWorkout } from '../core/training/log/history';
 import type { ActiveWorkout, WorkoutLog } from '../core/training/log/types';
@@ -17,6 +18,9 @@ export type Action =
   | { type: 'setActiveWorkout'; workout: ActiveWorkout | null }
   | { type: 'saveWorkout'; workout: WorkoutLog }
   | { type: 'deleteWorkout'; id: string }
+  | { type: 'savePhysioCheck'; check: PhysioCheck }
+  | { type: 'deletePhysioCheck'; id: string }
+  | { type: 'setGoEasy'; goEasy: GoEasy[] }
   | { type: 'replaceAll'; data: AppData }
   | { type: 'clearAll' };
 
@@ -32,6 +36,10 @@ function reducer(state: AppData, action: Action): AppData {
     case 'setActiveWorkout': return { ...state, activeWorkout: action.workout };
     case 'saveWorkout': return { ...state, workouts: upsertWorkout(state.workouts, action.workout) };
     case 'deleteWorkout': return { ...state, workouts: removeWorkout(state.workouts, action.id) };
+    case 'savePhysioCheck':
+      return { ...state, physioChecks: [action.check, ...state.physioChecks.filter((c) => c.id !== action.check.id)].slice(0, MAX_CHECKS) };
+    case 'deletePhysioCheck': return { ...state, physioChecks: state.physioChecks.filter((c) => c.id !== action.id) };
+    case 'setGoEasy': return { ...state, goEasy: action.goEasy };
     case 'replaceAll': return action.data;
     case 'clearAll': return emptyData();
   }
@@ -60,7 +68,8 @@ export function AppStateProvider({ children, storage }: { children: ReactNode; s
     if (!store) return;
     let saved = true;
     if (data.profile === null && !data.disclaimerAcknowledged && data.savedPlan === null && data.customTargets === null && data.training === null
-      && data.workouts.length === 0 && data.activeWorkout === null) {
+      && data.workouts.length === 0 && data.activeWorkout === null
+      && data.physioChecks.length === 0 && data.goEasy.length === 0) {
       clearData(store); // nothing worth keeping, e.g. after "Clear my data"
     } else {
       saved = saveData(data, store);
