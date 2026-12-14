@@ -18,6 +18,13 @@ describe('scale', () => {
     expect(niceTicks(0, 0.4, 4, true)).toEqual([0, 1]);
     expect(niceTicks(80, 80).length).toBeGreaterThan(1);
   });
+  it('uses round whole-number steps for counts', () => {
+    expect(niceTicks(0, 10, 4, true)).toEqual([0, 5, 10]);
+    for (const hi of [3, 7, 10, 13, 24, 37]) {
+      const t = niceTicks(0, hi, 4, true);
+      expect([1, 2, 5, 10, 20, 25, 50], `0-${hi}`).toContain(t[1] - t[0]);
+    }
+  });
   it('never makes more than 5 ticks', () => {
     for (const [lo, hi] of [[0.9, 4.1], [62.5, 81.3], [1, 99], [0, 14], [17, 23], [100, 1234]]) {
       expect(niceTicks(lo, hi).length, `${lo}-${hi}`).toBeLessThanOrEqual(5);

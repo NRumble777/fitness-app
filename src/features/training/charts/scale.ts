@@ -17,7 +17,9 @@ export function niceTicks(min: number, max: number, count = 4, integer = false):
   };
   let ticks: number[] = [];
   for (const n of NICE) {
-    const step = integer ? Math.max(1, Math.round(n * mag)) : n * mag;
+    // Whole-number axes skip fractional steps such as 2.5 rather than rounding them to 3.
+    if (integer && n * mag >= 1 && !Number.isInteger(n * mag)) continue;
+    const step = integer ? Math.max(1, n * mag) : n * mag;
     if (step * count < hi - lo - 1e-9) continue;
     ticks = build(step);
     if (ticks.length <= count + 1) return ticks;
