@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAppState } from '../../app/AppState';
 import type { Profile } from '../../core/profile';
 import type { WorkoutLog } from '../../core/training/log/types';
@@ -11,7 +11,7 @@ import { ProgrammeView } from './ProgrammeView';
 import { TrainingDetailsCard } from './TrainingDetailsCard';
 import { TrainingNotices } from './TrainingNotices';
 import { PastWorkoutEditor } from './workout/PastWorkoutEditor';
-import { WorkoutScreen } from './workout/WorkoutScreen';
+import { START_PLACE, WorkoutScreen, type WorkoutPlace } from './workout/WorkoutScreen';
 import { WorkoutSummary, type FinishedSummary } from './workout/WorkoutSummary';
 
 const link = 'mt-4 inline-flex min-h-11 items-center rounded-lg bg-emerald-700 px-4 font-semibold text-white hover:bg-emerald-800';
@@ -28,7 +28,22 @@ function TrainingHome({ profile, settings }: { profile: Profile; settings: Train
   const [view, setView] = useState<View>({ kind: 'tabs' });
   const [minimised, setMinimised] = useState(false);
   const [summary, setSummary] = useState<FinishedSummary | null>(null);
+  const [place, setPlace] = useState<WorkoutPlace>(START_PLACE);
+  const resume = useRef<HTMLButtonElement>(null);
+  const focusResume = useRef(false);
   const active = data.activeWorkout !== null;
+  useEffect(() => {
+    if (minimised && focusResume.current) resume.current?.focus();
+    focusResume.current = false;
+  }, [minimised]);
+  const minimise = () => {
+    focusResume.current = true;
+    setMinimised(true);
+  };
+  const started = () => {
+    setPlace(START_PLACE);
+    setMinimised(false);
+  };
 
   if (summary) {
     return <WorkoutSummary summary={summary} onDone={() => { setSummary(null); setMinimised(false); setView({ kind: 'tabs' }); setTab('programme'); }} />;
@@ -37,8 +52,9 @@ function TrainingHome({ profile, settings }: { profile: Profile; settings: Train
     return (
       <WorkoutScreen
         profile={profile} settings={settings}
-        onMinimise={() => setMinimised(true)}
-        onFinished={setSummary}
+        onMinimise={minimise}
+        onFinished={(s) => { setPlace(START_PLACE); setSummary(s); }}
+        place={place} onPlaceChange={setPlace}
         onOpenExercise={(id) => { setMinimised(true); setView({ kind: 'exercise', id, back: 'workout' }); }}
       />
     );
@@ -61,7 +77,7 @@ function TrainingHome({ profile, settings }: { profile: Profile; settings: Train
       {active && (
         <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg bg-emerald-100 px-4 py-2 text-emerald-950">
           <span>Workout in progress</span>
-          <button type="button" onClick={() => setMinimised(false)} className="min-h-11 rounded-lg border border-emerald-900 px-3">Resume</button>
+          <button ref={resume} type="button" onClick={() => setMinimised(false)} className="min-h-11 rounded-lg border border-emerald-900 px-3">Resume</button>
         </div>
       )}
       <div role="group" aria-label="Training view" className="inline-flex rounded-lg border border-slate-300 dark:border-slate-700">
@@ -71,7 +87,7 @@ function TrainingHome({ profile, settings }: { profile: Profile; settings: Train
       {tab === 'programme' ? (
         <ProgrammeView
           profile={profile} settings={settings} workoutActive={active}
-          onStarted={() => setMinimised(false)} onResume={() => setMinimised(false)} onOpenExercise={openExercise}
+          onStarted={started} onResume={() => setMinimised(false)} onOpenExercise={openExercise}
         />
       ) : (
         <HistoryView

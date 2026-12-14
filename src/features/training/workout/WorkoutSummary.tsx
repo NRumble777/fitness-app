@@ -1,10 +1,15 @@
+import { useEffect, useRef } from 'react';
 import { countOf } from '../format';
 export interface FinishedSummary { durationMin: number; sets: number; bests: string[]; stalled: string[] }
 
 export function WorkoutSummary({ summary, onDone }: { summary: FinishedSummary; onDone: () => void }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
   return (
     <section aria-labelledby="summary-title" className="rounded-xl border border-slate-200 p-4 dark:border-slate-800">
-      <h2 id="summary-title" className="text-lg font-semibold">Workout saved</h2>
+      <h2 ref={heading} tabIndex={-1} id="summary-title" className="text-lg font-semibold">Workout saved</h2>
       <p className="mt-1">{summary.durationMin} min · {countOf(summary.sets, 'set')}</p>
       {summary.bests.length > 0 && (
         <>

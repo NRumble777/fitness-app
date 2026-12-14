@@ -48,6 +48,24 @@ describe('Training tab with logging', () => {
     expect(stored(storage).workouts).toHaveLength(1);
   });
 
+  it('keeps your place and rest timer when you minimise, and moves focus with each view', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    setup();
+    await userEvent.click(screen.getByRole('button', { name: 'Start workout (Full body A)' }));
+    expect(screen.getByRole('heading', { name: 'Full body A' })).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'Next exercise' }));
+    const second = screen.getByRole('navigation', { name: 'Exercises' }).querySelector('[aria-current="step"]')!.getAttribute('aria-label');
+    await userEvent.click(screen.getByRole('button', { name: 'Set 1 done' }));
+    expect(screen.getByRole('timer')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Minimise' }));
+    expect(screen.getByRole('button', { name: 'Resume' })).toHaveFocus();
+    await userEvent.click(screen.getByRole('button', { name: 'Resume' }));
+    expect(screen.getByRole('navigation', { name: 'Exercises' }).querySelector('[aria-current="step"]')!.getAttribute('aria-label')).toBe(second);
+    expect(screen.getByRole('timer')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Finish' }));
+    expect(await screen.findByRole('heading', { name: 'Workout saved' })).toHaveFocus();
+  });
+
   it('reopens a workout that was in progress', async () => {
     const { storage } = setup();
     await userEvent.click(screen.getByRole('button', { name: 'Start workout (Full body A)' }));

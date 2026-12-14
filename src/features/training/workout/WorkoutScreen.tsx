@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { useAppState } from '../../../app/AppState';
 import type { Profile } from '../../../core/profile';
 import { toLocalDate } from '../../../core/training/dates';
@@ -20,16 +20,29 @@ import type { FinishedSummary } from './WorkoutSummary';
 const btn = 'min-h-11 rounded-lg border border-slate-300 px-4 dark:border-slate-700';
 const nameOf = (id: string) => getExercise(id)?.name ?? 'Unknown exercise';
 
-export function WorkoutScreen({ profile, settings, onMinimise, onFinished, onOpenExercise }: {
+/** Where the user is in a workout; kept by the parent so minimising doesn't lose it. */
+export interface WorkoutPlace { current: number; restEndsAt: number | null }
+export const START_PLACE: WorkoutPlace = { current: 0, restEndsAt: null };
+
+export function WorkoutScreen({ profile, settings, onMinimise, onFinished, onOpenExercise, place: heldPlace, onPlaceChange }: {
   profile: Profile;
   settings: TrainingSettings;
   onMinimise: () => void;
   onFinished: (summary: FinishedSummary) => void;
   onOpenExercise?: (exerciseId: string) => void;
+  place?: WorkoutPlace;
+  onPlaceChange?: Dispatch<SetStateAction<WorkoutPlace>>;
 }) {
   const { data, dispatch } = useAppState();
-  const [current, setCurrent] = useState(0);
-  const [restEndsAt, setRestEndsAt] = useState<number | null>(null);
+  const [ownPlace, setOwnPlace] = useState(START_PLACE);
+  const { current, restEndsAt } = heldPlace ?? ownPlace;
+  const setPlace = onPlaceChange ?? setOwnPlace;
+  const setCurrent = (n: number) => setPlace((p) => ({ ...p, current: n }));
+  const setRestEndsAt = (endsAt: number | null) => setPlace((p) => ({ ...p, restEndsAt: endsAt }));
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
   const [hint, setHint] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
@@ -110,7 +123,7 @@ export function WorkoutScreen({ profile, settings, onMinimise, onFinished, onOpe
   return (
     <section aria-labelledby="workout-title" className="space-y-4 pb-24">
       <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 bg-white py-2 dark:bg-slate-950">
-        <h2 id="workout-title" className="text-lg font-semibold">{template?.name ?? active.sessionId}</h2>
+        <h2 ref={heading} tabIndex={-1} id="workout-title" className="text-lg font-semibold">{template?.name ?? active.sessionId}</h2>
         <span aria-label="Elapsed time" className="text-sm tabular-nums">{mmss(elapsed)}</span>
         <div className="ml-auto flex gap-2">
           <button type="button" onClick={onMinimise} className={btn}>Minimise</button>
@@ -168,7 +181,7 @@ export function WorkoutScreen({ profile, settings, onMinimise, onFinished, onOpe
       {restEndsAt !== null && (
         <RestTimer
           endsAt={restEndsAt}
-          onAdjust={(d) => setRestEndsAt((e) => (e === null ? null : Math.max(Date.now(), e + d * 1000)))}
+          onAdjust={(d) => setPlace((p) => ({ ...p, restEndsAt: p.restEndsAt === null ? null : Math.max(Date.now(), p.restEndsAt + d * 1000) }))}
           onSkip={() => setRestEndsAt(null)}
         />
       )}
