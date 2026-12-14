@@ -89,6 +89,14 @@ describe('WorkoutScreen', () => {
     expect(screen.getByRole('heading', { name: 'Barbell overhead press' })).toBeInTheDocument();
   });
 
+  it.each(['61.25', '61.75', '22.3'])('keeps the decimal weight %s as typed', async (typed) => {
+    const { storage } = setup();
+    const weight = screen.getByLabelText('Set 1 weight (kg)');
+    await userEvent.type(weight, typed);
+    expect(weight).toHaveValue(Number(typed));
+    await waitFor(() => expect(stored(storage).activeWorkout?.exercises[0].sets[0].weightKg).toBe(Number(typed)));
+  });
+
   it('swaps an exercise mid-workout and saves the swap to the programme', async () => {
     const { storage } = setup();
     await userEvent.selectOptions(screen.getByLabelText('Swap Barbell bench press'), 'hp-db-bench-press');

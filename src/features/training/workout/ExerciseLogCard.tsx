@@ -86,13 +86,14 @@ export function ExerciseLogCard({ logged, index, units, history, suggestion, pla
               <NumberInput
                 label={`Set ${i + 1} weight (${unitLabel(units)})`} step={units === 'metric' ? 0.5 : 1}
                 value={s.weightKg === null ? null : toDisplay(s.weightKg, units)}
+                normalise={(n) => toDisplay(fromDisplay(n, units), units)}
                 onChange={(n) => setSet(i, { weightKg: n === null ? null : fromDisplay(n, units) })}
               />
             )}
             {bodyweight && <span className="text-sm text-slate-600 dark:text-slate-400">Bodyweight</span>}
             {!interval && (
               <NumberInput
-                label={`Set ${i + 1} ${timed ? 'seconds' : 'reps'}`} step={1} value={s.reps}
+                label={`Set ${i + 1} ${timed ? 'seconds' : 'reps'}`} step={1} value={s.reps} normalise={(n) => Math.max(0, Math.round(n))}
                 onChange={(n) => setSet(i, { reps: n === null ? 0 : Math.max(0, Math.round(n)) })}
               />
             )}
