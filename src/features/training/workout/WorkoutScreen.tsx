@@ -93,7 +93,9 @@ export function WorkoutScreen({ profile, settings, onMinimise, onFinished, onOpe
     const stalled = [...new Set(log.exercises.map((e) => e.exerciseId))].filter((id) => isStalled(id, after)).map(nameOf);
     dispatch({ type: 'saveWorkout', workout: log });
     dispatch({ type: 'setActiveWorkout', workout: null });
-    if (split.kind === 'rolling' && rollingPosition(split, settings.rollingIndex).session.id === log.sessionId) {
+    // Only advance the cycle this workout belongs to; the programme may have changed since it started.
+    if (split.kind === 'rolling' && active.splitId === settings.splitId
+      && rollingPosition(split, settings.rollingIndex).session.id === log.sessionId) {
       dispatch({ type: 'setTraining', training: { ...settings, rollingIndex: settings.rollingIndex + 1 } });
     }
     onFinished({ durationMin: log.durationMin ?? 0, sets: log.exercises.reduce((n, e) => n + e.sets.length, 0), bests, stalled });

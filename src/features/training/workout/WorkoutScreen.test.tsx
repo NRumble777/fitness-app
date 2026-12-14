@@ -158,6 +158,20 @@ describe('WorkoutScreen', () => {
     await waitFor(() => expect(stored(storage).training?.rollingIndex).toBe(1));
   });
 
+  it('leaves a new programme\'s cycle alone when an old programme\'s workout finishes', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const old = newSettings('ppl-rolling', 'hypertrophy', 60, today);
+    const changed = newSettings('ul-rolling', 'hypertrophy', 60, today);
+    const { storage } = renderWithStorage(
+      <WorkoutScreen profile={profile} settings={changed} onMinimise={vi.fn()} onFinished={vi.fn()} />,
+      { disclaimerAcknowledged: true, profile, training: changed, workouts: [], activeWorkout: activeFor(old) },
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Set 1 done' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Finish' }));
+    await waitFor(() => expect(stored(storage).workouts).toHaveLength(1));
+    expect(stored(storage).training?.rollingIndex).toBe(0);
+  });
+
   it('discards on request', async () => {
     vi.spyOn(window, 'confirm').mockReturnValue(true);
     const { storage, onMinimise } = setup();
