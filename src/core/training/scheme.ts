@@ -57,7 +57,9 @@ const LOWER: ReadonlySet<Pattern> = new Set<Pattern>(['squat', 'hinge', 'lunge',
 export const BODYWEIGHT_STRENGTH_NOTE =
   'Choose a variation you can only do for 3–6 reps. Move to the harder option when that gets easy.';
 
-export function progressionText(exercise: Exercise, focus: TrainingFocus, experience: Experience, scheme: Scheme): string {
+export function progressionText(
+  exercise: Exercise, focus: TrainingFocus, experience: Experience, scheme: Scheme, role: Role = 'main',
+): string {
   if (exercise.pattern === 'conditioning') {
     return 'When it starts to feel easier, add a round or work a little harder in each interval.';
   }
@@ -67,7 +69,8 @@ export function progressionText(exercise: Exercise, focus: TrainingFocus, experi
     return `When every set reaches the top of the range, slow the lowering or add a pause to make it harder.`;
   }
   const step = LOWER.has(exercise.pattern) ? 'about 5 kg' : 'about 2.5 kg';
-  if (focus === 'strength') {
+  // Adding weight every session or week only suits main lifts; accessories use double progression.
+  if (focus === 'strength' && role === 'main') {
     return `Add ${step} each ${experience === 'beginner' ? 'session' : 'week'} while you complete all reps.`;
   }
   return `Work in the ${scheme.repsLow}–${scheme.repsHigh} rep range. When every set reaches ${scheme.repsHigh} reps, add the smallest weight step (${step}) and build back up.`;

@@ -81,7 +81,7 @@ export function buildSession(template: SessionTemplate, ctx: SessionContext): Ge
     if (ctx.deload) scheme = deloadScheme(scheme);
     planned.push({
       key, slot, options, exercise: pick.exercise, swapped: pick.swapped, scheme,
-      progression: progressionText(pick.exercise, ctx.focus, ctx.experience, scheme), supersetWith: null,
+      progression: progressionText(pick.exercise, ctx.focus, ctx.experience, scheme, slot.role), supersetWith: null,
     });
   });
 

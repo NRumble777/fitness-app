@@ -60,3 +60,18 @@ describe('progressionText', () => {
     expect(progressionText(rower, 'endurance', 'beginner', schemeFor('endurance', 'main', 'beginner', true))).toMatch(/add a round/);
   });
 });
+
+describe('strength accessories', () => {
+  it('use double progression rather than adding weight every session', () => {
+    const lateral = getExercise('si-db-lateral')!;
+    const scheme = schemeFor('strength', 'accessory', 'beginner', false);
+    expect(progressionText(lateral, 'strength', 'beginner', scheme, 'accessory'))
+      .toBe('Work in the 6–10 rep range. When every set reaches 10 reps, add the smallest weight step (about 2.5 kg) and build back up.');
+  });
+  it('keep the linear rule for main lifts', () => {
+    const squat = getExercise('sq-back-squat')!;
+    expect(progressionText(squat, 'strength', 'beginner', schemeFor('strength', 'main', 'beginner', false), 'main'))
+      .toBe('Add about 5 kg each session while you complete all reps.');
+  });
+});
+

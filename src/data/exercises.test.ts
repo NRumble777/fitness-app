@@ -38,3 +38,12 @@ describe('exercise library', () => {
     }
   }
 });
+
+describe('improvised-equipment safety cues', () => {
+  it('warns about door direction and table stability', () => {
+    expect(getExercise('hpl-towel-door-row')!.cues.join(' ')).toMatch(/opens away from you/);
+    expect(getExercise('hpl-table-row')!.cues.join(' ')).toMatch(/can't tip/);
+    expect(getExercise('bi-underhand-table-row')!.cues.join(' ')).toMatch(/can't tip/);
+  });
+});
+

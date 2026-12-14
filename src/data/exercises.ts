@@ -86,8 +86,8 @@ export const EXERCISES: readonly Exercise[] = [
   ex('hpl-seated-cable-row', 'Seated cable row', 'horizontal-pull', C, 'gym', 1, 'low', ['Sit tall, slight knee bend', 'Pull the handle to your stomach', 'Shoulders down and back', 'Let your arms straighten slowly']),
   ex('hpl-one-arm-db-row', 'One-arm dumbbell row', 'horizontal-pull', C, 'dumbbells', 1, 'low', ['Hand and knee on a bench', 'Pull the dumbbell to your hip', 'Keep your back flat', 'Lower to a full stretch']),
   ex('hpl-chest-supported-row', 'Chest-supported dumbbell row', 'horizontal-pull', C, 'dumbbells', 1, 'low', ['Lie face down on an incline bench', 'Pull both dumbbells up', 'Squeeze your shoulder blades', 'Lower slowly'], { position: 'prone' }),
-  ex('hpl-table-row', 'Inverted row under a sturdy table', 'horizontal-pull', C, 'bodyweight', 2, 'low', ['Lie under a sturdy table, grip the edge', 'Body straight, heels down', 'Pull your chest to the table', 'Lower under control'], { easier: 'hpl-towel-door-row', position: 'supine' }),
-  ex('hpl-towel-door-row', 'Towel door row', 'horizontal-pull', C, 'bodyweight', 1, 'low', ['Loop a towel round both handles of a closed door', 'Lean back with straight arms', 'Pull your chest to the door', 'Walk your feet in to make it harder'], { harder: 'hpl-table-row' }),
+  ex('hpl-table-row', 'Inverted row under a sturdy table', 'horizontal-pull', C, 'bodyweight', 2, 'low', ["Use a heavy, sturdy table that can't tip, and test it first", 'Lie under it, grip the edge, body straight', 'Pull your chest to the table', 'Lower under control'], { easier: 'hpl-towel-door-row', position: 'supine' }),
+  ex('hpl-towel-door-row', 'Towel door row', 'horizontal-pull', C, 'bodyweight', 1, 'low', ['Use a door that opens away from you, closed and latched', 'Loop a towel round both handles and test it before leaning back', 'Pull your chest to the door', 'Walk your feet in to make it harder'], { harder: 'hpl-table-row' }),
 
   // Vertical pull
   ex('vpl-lat-pulldown', 'Lat pulldown', 'vertical-pull', C, 'gym', 1, 'low', ['Grip slightly wider than shoulders', 'Pull the bar to your upper chest', 'Drive your elbows down', 'Let it rise slowly']),
@@ -118,7 +118,7 @@ export const EXERCISES: readonly Exercise[] = [
   ex('bi-db-curl', 'Dumbbell curl', 'biceps', I, 'dumbbells', 1, 'low', ['Palms forward', 'Curl without moving your elbows', 'Squeeze at the top', 'Lower all the way']),
   ex('bi-hammer-curl', 'Hammer curl', 'biceps', I, 'dumbbells', 1, 'low', ['Palms facing each other', 'Curl up to shoulder height', 'Keep your elbows still', 'Lower slowly']),
   ex('bi-towel-curl', 'Isometric towel curl', 'biceps', I, 'bodyweight', 1, 'low', ['Stand on the middle of a towel', 'Hold both ends, elbows at 90°', 'Pull up hard against your foot', 'Hold the effort for each rep count']),
-  ex('bi-underhand-table-row', 'Underhand inverted row', 'biceps', C, 'bodyweight', 2, 'low', ['Under a sturdy table, palms facing you', 'Body straight', 'Pull with your arms, elbows close', 'Lower under control'], { position: 'supine' }),
+  ex('bi-underhand-table-row', 'Underhand inverted row', 'biceps', C, 'bodyweight', 2, 'low', ["Use a heavy, sturdy table that can't tip", 'Lie under it, palms facing you, body straight', 'Pull with your arms, elbows close', 'Lower under control'], { position: 'supine' }),
 
   // Triceps
   ex('tr-cable-pushdown', 'Cable triceps pushdown', 'triceps', I, 'gym', 1, 'low', ['Elbows pinned to your sides', 'Push down until arms are straight', 'Squeeze at the bottom', 'Let it rise slowly']),
