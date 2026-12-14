@@ -75,3 +75,15 @@ describe('high-rep weighted sets', () => {
   });
 });
 
+describe('mixed log kinds', () => {
+  const history = [workout('2026-12-10', [entry('m', [[null, 10], [null, 10]])])];
+  it('does not report a new best against a different kind of log', () => {
+    expect(newBests(workout('2026-12-17', [entry('m', [[60, 8]])]), history)).toEqual([]);
+  });
+  it('can limit a series to one kind', () => {
+    const mixed = [workout('2026-12-17', [entry('m', [[60, 8]])]), ...history];
+    expect(exerciseSeries('m', mixed, 20, 'weighted').map((p) => p.date)).toEqual(['2026-12-17']);
+    expect(exerciseSeries('m', mixed).map((p) => p.date)).toEqual(['2026-12-10', '2026-12-17']);
+  });
+});
+

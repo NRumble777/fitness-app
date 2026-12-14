@@ -28,12 +28,12 @@ export function bestOf(e: LoggedExercise): Best | null {
 export interface SeriesPoint extends Best { date: string; kind: LogKind }
 
 /** Best per workout for an exercise, oldest first, last `limit` workouts. History is newest first. */
-export function exerciseSeries(exerciseId: string, history: WorkoutLog[], limit = 20): SeriesPoint[] {
+export function exerciseSeries(exerciseId: string, history: WorkoutLog[], limit = 20, kind?: LogKind): SeriesPoint[] {
   const points: SeriesPoint[] = [];
   for (const w of history) {
     let best: SeriesPoint | null = null;
     for (const e of w.exercises) {
-      if (e.exerciseId !== exerciseId) continue;
+      if (e.exerciseId !== exerciseId || (kind && exerciseKind(e) !== kind)) continue;
       const b = bestOf(e);
       if (b && (!best || b.value > best.value)) best = { ...b, date: w.date, kind: exerciseKind(e) };
     }
@@ -62,7 +62,8 @@ export function newBests(workout: WorkoutLog, prior: WorkoutLog[]): NewBest[] {
     if (out.some((b) => b.exerciseId === e.exerciseId)) continue;
     const b = bestOf(e);
     if (!b) continue;
-    const earlier = exerciseSeries(e.exerciseId, prior, Infinity);
+    // Only compare like with like: an e1RM is not comparable with a rep count.
+    const earlier = exerciseSeries(e.exerciseId, prior, Infinity, exerciseKind(e));
     if (earlier.length === 0) continue;
     if (b.value > Math.max(...earlier.map((p) => p.value))) out.push({ ...b, exerciseId: e.exerciseId, kind: exerciseKind(e) });
   }

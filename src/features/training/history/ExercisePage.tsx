@@ -22,7 +22,7 @@ export function ExercisePage({ exerciseId, profile, settings, onBack }: {
   const name = getExercise(exerciseId)?.name ?? 'Unknown exercise';
   const entries = data.workouts.flatMap((w) => w.exercises.filter((e) => e.exerciseId === exerciseId).map((e) => ({ w, e })));
   const kind: LogKind = entries.length ? exerciseKind(entries[0].e) : 'weighted';
-  const series = exerciseSeries(exerciseId, data.workouts);
+  const series = exerciseSeries(exerciseId, data.workouts, 20, kind);
   const stalled = isStalled(exerciseId, data.workouts);
 
   const deload = blockWeek(settings.startDate, today, profile.experience!).deload;

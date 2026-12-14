@@ -112,3 +112,12 @@ describe('ExercisePage for intervals', () => {
   });
 });
 
+describe('ExercisePage with mixed kinds', () => {
+  it('charts only logs of the latest kind', () => {
+    const bw: WorkoutLog = { ...w(10, [10, 10]), id: 'bw', exercises: [{ ...w(10, [10]).exercises[0], sets: [{ weightKg: null, reps: 10, done: true }] }] };
+    const { container } = renderWithStorage(<ExercisePage exerciseId="hp-bench-press" profile={profile} settings={settings} onBack={vi.fn()} />,
+      { disclaimerAcknowledged: true, profile, training: settings, workouts: [w(1, [8, 8]), w(4, [8, 7]), bw] });
+    expect(container.querySelectorAll('circle[data-point]')).toHaveLength(2);
+  });
+});
+
