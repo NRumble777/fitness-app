@@ -49,7 +49,11 @@ describe('ProgrammeView', () => {
   it('nests session headings one level below the section', () => {
     setup(newSettings('full-body-3', 'hypertrophy', 60, today));
     expect(screen.queryAllByRole('heading', { level: 4 })).toHaveLength(0);
-    expect(screen.getAllByRole('heading', { level: 3, name: 'Exercises' }).length).toBe(3);
+    for (const name of ['Full body A', 'Full body B', 'Full body C']) {
+      for (const part of ['Warm-up', 'Exercises', 'Cool-down']) {
+        expect(screen.getByRole('heading', { level: 3, name: `${name}: ${part}` })).toBeInTheDocument();
+      }
+    }
   });
 
   it('labels an old programme so two splits with the same name can be told apart', async () => {

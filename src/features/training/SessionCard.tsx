@@ -2,10 +2,19 @@ import type { DrillItem } from '../../core/training/mobility';
 import type { GeneratedSession } from '../../core/training/session';
 import { ExerciseItem } from './ExerciseItem';
 
-function Drills({ title, items }: { title: string; items: DrillItem[] }) {
+/** A section heading that also names its session for screen readers, so the heading list makes sense. */
+function SectionHeading({ session, text, className = '' }: { session: string; text: string; className?: string }) {
+  return (
+    <h3 className={`font-semibold ${className}`}>
+      <span className="sr-only">{session}:</span> <span>{text}</span>
+    </h3>
+  );
+}
+
+function Drills({ session, title, items }: { session: string; title: string; items: DrillItem[] }) {
   return (
     <div className="mt-3">
-      <h3 className="font-semibold">{title}</h3>
+      <SectionHeading session={session} text={title} />
       <ul className="mt-1 space-y-1 text-sm">
         {items.map(({ drill, dose }) => (
           <li key={drill.id}><span className="font-medium">{drill.name}</span>, {dose}. {drill.cue}</li>
@@ -35,7 +44,7 @@ export function SessionCard({ session, title, open, onSwap, onStart, startLabel 
       {template.kind === 'recovery' && (
         <>
           <p className="mt-3 text-sm">Recovery: easy mobility to help you feel fresh for the next session.</p>
-          <Drills title="Mobility" items={session.warmup} />
+          <Drills session={template.name} title="Mobility" items={session.warmup} />
         </>
       )}
       {template.kind === 'training' && (
@@ -46,21 +55,21 @@ export function SessionCard({ session, title, open, onSwap, onStart, startLabel 
               {startLabel}
             </button>
           )}
-          <Drills title="Warm-up" items={session.warmup} />
+          <Drills session={template.name} title="Warm-up" items={session.warmup} />
           {session.rampUp && <p className="mt-2 text-sm">{session.rampUp}</p>}
-          <h3 className="mt-4 font-semibold">Exercises</h3>
+          <SectionHeading session={template.name} text="Exercises" className="mt-4" />
           <ol className="mt-2 space-y-3">
             {session.exercises.map((p) => <ExerciseItem key={p.key} planned={p} onSwap={onSwap} onHistory={onHistory} />)}
           </ol>
           {session.extra.length > 0 && (
             <>
-              <h3 className="mt-4 font-semibold">If you have extra time</h3>
+              <SectionHeading session={template.name} text="If you have extra time" className="mt-4" />
               <ol className="mt-2 space-y-3">
                 {session.extra.map((p) => <ExerciseItem key={p.key} planned={p} onSwap={onSwap} onHistory={onHistory} />)}
               </ol>
             </>
           )}
-          <Drills title="Cool-down" items={session.cooldown} />
+          <Drills session={template.name} title="Cool-down" items={session.cooldown} />
           {session.overTime && <p className="mt-3 text-sm">This session takes about {session.minutes} min.</p>}
         </>
       )}
