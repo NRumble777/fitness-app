@@ -12,7 +12,9 @@ export function formatScheme(s: Scheme, timed = false): string {
   return s.repsLow === s.repsHigh ? `${s.sets} × ${s.repsLow} reps` : `${s.sets} × ${s.repsLow}–${s.repsHigh} reps`;
 }
 
-export function ExerciseItem({ planned, onSwap }: { planned: PlannedExercise; onSwap: (key: string, id: string | null) => void }) {
+export function ExerciseItem({ planned, onSwap, onHistory }: {
+  planned: PlannedExercise; onSwap: (key: string, id: string | null) => void; onHistory?: (exerciseId: string) => void;
+}) {
   const { exercise, scheme, supersetWith } = planned;
   const easier = exercise.easier ? getExercise(exercise.easier) : undefined;
   const harder = exercise.harder ? getExercise(exercise.harder) : undefined;
@@ -47,6 +49,12 @@ export function ExerciseItem({ planned, onSwap }: { planned: PlannedExercise; on
           <button type="button" onClick={() => onSwap(planned.key, null)} aria-label={`Back to default for ${exercise.name}`}
             className="min-h-11 rounded-lg border border-slate-300 px-3 text-sm dark:border-slate-700">
             Back to default
+          </button>
+        )}
+        {onHistory && (
+          <button type="button" onClick={() => onHistory(exercise.id)} aria-label={`History for ${exercise.name}`}
+            className="min-h-11 rounded-lg border border-slate-300 px-3 text-sm dark:border-slate-700">
+            History
           </button>
         )}
       </div>

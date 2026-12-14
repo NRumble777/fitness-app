@@ -15,8 +15,14 @@ function Drills({ title, items }: { title: string; items: DrillItem[] }) {
   );
 }
 
-export function SessionCard({ session, title, open, onSwap }: {
-  session: GeneratedSession; title: string; open: boolean; onSwap: (key: string, id: string | null) => void;
+export function SessionCard({ session, title, open, onSwap, onStart, startLabel = 'Start workout', onHistory }: {
+  session: GeneratedSession;
+  title: string;
+  open: boolean;
+  onSwap: (key: string, id: string | null) => void;
+  onStart?: () => void;
+  startLabel?: string;
+  onHistory?: (exerciseId: string) => void;
 }) {
   const { template } = session;
   return (
@@ -34,17 +40,23 @@ export function SessionCard({ session, title, open, onSwap }: {
       )}
       {template.kind === 'training' && (
         <>
+          {onStart && (
+            <button type="button" onClick={onStart} aria-label={`${startLabel} (${template.name})`}
+              className="mt-3 min-h-11 rounded-lg bg-emerald-700 px-4 font-semibold text-white hover:bg-emerald-800">
+              {startLabel}
+            </button>
+          )}
           <Drills title="Warm-up" items={session.warmup} />
           {session.rampUp && <p className="mt-2 text-sm">{session.rampUp}</p>}
           <h4 className="mt-4 font-semibold">Exercises</h4>
           <ol className="mt-2 space-y-3">
-            {session.exercises.map((p) => <ExerciseItem key={p.key} planned={p} onSwap={onSwap} />)}
+            {session.exercises.map((p) => <ExerciseItem key={p.key} planned={p} onSwap={onSwap} onHistory={onHistory} />)}
           </ol>
           {session.extra.length > 0 && (
             <>
               <h4 className="mt-4 font-semibold">If you have extra time</h4>
               <ol className="mt-2 space-y-3">
-                {session.extra.map((p) => <ExerciseItem key={p.key} planned={p} onSwap={onSwap} />)}
+                {session.extra.map((p) => <ExerciseItem key={p.key} planned={p} onSwap={onSwap} onHistory={onHistory} />)}
               </ol>
             </>
           )}
