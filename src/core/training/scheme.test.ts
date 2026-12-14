@@ -53,7 +53,18 @@ describe('progressionText', () => {
   it('makes top-of-ladder bodyweight moves harder without weight', () => {
     const plank = getExercise('co-plank')!;
     expect(progressionText(plank, 'hypertrophy', 'beginner', schemeFor('hypertrophy', 'accessory', 'beginner', false)))
-      .toMatch(/slow the lowering or add a pause/);
+      .toMatch(/^When you can hold \d+ s on every set, hold a little longer/);
+  });
+  it('talks about time, not reps, for timed exercises', () => {
+    const carry = getExercise('co-suitcase-carry')!;
+    expect(carry.timed).toBe(true);
+    const text = progressionText(carry, 'hypertrophy', 'beginner', schemeFor('hypertrophy', 'accessory', 'beginner', false), 'accessory');
+    expect(text).toMatch(/^When you can hold \d+ s on every set/);
+    expect(text).toMatch(/heavier weight/);
+    expect(text).not.toMatch(/reps/);
+  });
+  it('keeps the towel pulldown in front of the head', () => {
+    expect(getExercise('vpl-towel-pulldown')!.cues.join(' ')).not.toMatch(/behind your head/);
   });
   it('adds rounds for conditioning', () => {
     const rower = getExercise('cd-rower')!;

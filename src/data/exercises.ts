@@ -95,7 +95,7 @@ export const EXERCISES: readonly Exercise[] = [
   ex('vpl-pull-up', 'Pull-up', 'vertical-pull', C, 'gym', 3, 'low', ['Start from a dead hang', 'Pull your chest to the bar', 'Avoid swinging', 'Lower all the way down']),
   ex('vpl-db-pullover', 'Dumbbell pullover', 'vertical-pull', C, 'dumbbells', 1, 'low', ['Lie across a bench, dumbbell over your chest', 'Lower it behind your head with soft elbows', 'Feel the stretch in your lats', 'Pull it back over your chest'], { position: 'supine' }),
   ex('vpl-prone-pulldown', 'Prone lat pull-down', 'vertical-pull', C, 'bodyweight', 1, 'low', ['Lie face down, arms overhead', 'Lift your chest slightly', 'Pull your elbows down to your ribs', 'Reach back overhead slowly'], { position: 'prone' }),
-  ex('vpl-towel-pulldown', 'Isometric towel pulldown', 'vertical-pull', C, 'bodyweight', 1, 'low', ['Hold a towel overhead, hands wide', 'Pull the ends apart hard', 'Bring it down behind your head', 'Keep the tension all the way']),
+  ex('vpl-towel-pulldown', 'Isometric towel pulldown', 'vertical-pull', C, 'bodyweight', 1, 'low', ['Hold a towel overhead, hands wide', 'Pull the ends apart hard', 'Bring it down in front of you to your upper chest', 'Keep the tension all the way']),
 
   // Chest isolation
   ex('ci-cable-fly', 'Cable fly', 'chest-isolation', I, 'gym', 1, 'low', ['Slight bend in your elbows', 'Bring your hands together in front', 'Squeeze your chest', 'Open up slowly']),
@@ -145,7 +145,7 @@ export const EXERCISES: readonly Exercise[] = [
   // Core
   ex('co-cable-crunch', 'Cable crunch', 'core', I, 'gym', 1, 'low', ['Kneel facing the cable, rope by your head', 'Curl your ribs towards your hips', 'Keep your hips still', 'Return slowly']),
   ex('co-hanging-knee-raise', 'Hanging knee raise', 'core', I, 'gym', 2, 'low', ['Hang from a bar', 'Lift your knees to your chest', 'Avoid swinging', 'Lower slowly']),
-  ex('co-suitcase-carry', 'Suitcase carry', 'core', C, 'dumbbells', 1, 'low', ['Heavy dumbbell in one hand', 'Walk tall without leaning', 'Brace your core', 'Swap hands each set']),
+  ex('co-suitcase-carry', 'Suitcase carry', 'core', C, 'dumbbells', 1, 'low', ['Heavy dumbbell in one hand', 'Walk tall without leaning for the time shown', 'Brace your core', 'Swap hands each set'], { timed: true }),
   ex('co-plank', 'Plank', 'core', I, 'bodyweight', 1, 'low', ['Forearms under shoulders', 'Body in a straight line', 'Squeeze your glutes', 'Breathe steadily'], { timed: true, position: 'prone' }),
   ex('co-dead-bug', 'Dead bug', 'core', I, 'bodyweight', 1, 'low', ['Lie on your back, arms up, knees at 90°', 'Lower the opposite arm and leg', 'Keep your lower back on the floor', 'Alternate sides'], { position: 'supine' }),
   ex('co-bird-dog', 'Bird-dog', 'core', I, 'bodyweight', 1, 'low', ['On hands and knees', 'Reach one arm forward and the opposite leg back', 'Keep your hips level', 'Return and swap sides']),

@@ -4,7 +4,10 @@ import { getExercise } from '../../data/exercises';
 import { useGoEasyNote } from '../physio/useGoEasy';
 
 export function formatRest(sec: number): string {
-  return sec >= 120 ? `${sec / 60} min` : `${sec} s`;
+  if (sec < 120) return `${sec} s`;
+  const min = Math.floor(sec / 60);
+  const rest = sec % 60;
+  return rest ? `${min} min ${rest} s` : `${min} min`;
 }
 
 export function formatScheme(s: Scheme, timed = false): string {
@@ -29,7 +32,7 @@ export function ExerciseItem({ planned, onSwap, onHistory }: {
       </p>
       <p className="mt-1 text-sm">
         {formatScheme(scheme, exercise.timed)}
-        {scheme.format === 'reps' && ` · rest ${formatRest(scheme.restSec)} · ${scheme.rir} reps in reserve`}
+        {scheme.format === 'reps' && ` · rest ${formatRest(scheme.restSec)} · ${exercise.timed ? 'stop before your form breaks' : `${scheme.rir} reps in reserve`}`}
       </p>
       {goEasyNote && <p className="mt-1 text-sm font-medium text-amber-800 dark:text-amber-300">{goEasyNote}</p>}
       <details className="mt-2 text-sm">

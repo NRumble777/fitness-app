@@ -63,6 +63,12 @@ export function progressionText(
   if (exercise.pattern === 'conditioning') {
     return 'When it starts to feel easier, add a round or work a little harder in each interval.';
   }
+  if (exercise.timed) {
+    const harder = exercise.harder ? getExercise(exercise.harder) : undefined;
+    const hold = `When you can hold ${scheme.repsHigh * 3} s on every set`;
+    if (harder) return `${hold}, move to ${harder.name}.`;
+    return `${hold}, hold a little longer${exercise.equipment === 'bodyweight' ? ' or slow your breathing and brace harder' : ' or use a heavier weight'}.`;
+  }
   if (exercise.equipment === 'bodyweight') {
     const harder = exercise.harder ? getExercise(exercise.harder) : undefined;
     if (harder) return `When you can do ${scheme.repsHigh} reps on every set, move to ${harder.name}.`;
