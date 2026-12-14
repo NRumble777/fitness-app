@@ -49,7 +49,7 @@ describe('blockWeek', () => {
 
 describe('schedule', () => {
   it.each([
-    ['full-body-2', [0, 3]], ['full-body-3', [0, 2, 4]], ['upper-lower-4', [0, 1, 3, 4]],
+    ['full-body-1', [0]], ['full-body-2', [0, 3]], ['full-body-3', [0, 2, 4]], ['upper-lower-4', [0, 1, 3, 4]],
     ['ul-ppl-5', [0, 1, 2, 3, 4]], ['ppl-6', [0, 1, 2, 3, 4, 5]], ['ppl-6-recovery', [0, 1, 2, 3, 4, 5, 6]],
   ] as const)('maps %s to weekdays', (id, days) => {
     expect(weeklySchedule(getSplit(id)!).map((e) => e.weekday)).toEqual(days);

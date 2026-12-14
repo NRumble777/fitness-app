@@ -70,6 +70,7 @@ const rolling = (id: string, name: string, description: string, sessions: Sessio
   ({ id, name, description, kind: 'rolling', days: [], sessions });
 
 export const SPLITS: readonly SplitTemplate[] = [
+  weekly('full-body-1', 'Full body', 'One whole-body session a week.', [1], [fullA]),
   weekly('full-body-2', 'Full body', 'Train your whole body in each session.', [2], [fullA, fullB]),
   weekly('full-body-3', 'Full body', 'Train your whole body in each session.', [3], [fullA, fullB, fullC]),
   weekly('upper-lower-2', 'Upper / Lower', 'One upper-body and one lower-body session.', [2], [upperA, lowerA]),

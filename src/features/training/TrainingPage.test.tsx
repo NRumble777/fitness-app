@@ -48,6 +48,15 @@ describe('Training tab states', () => {
   });
 });
 
+describe('1 training day a week', () => {
+  it('recommends a single full-body session instead of crashing', async () => {
+    const { storage } = setup({ profile: { ...trained, trainingDaysPerWeek: 1 } });
+    expect(screen.getByLabelText(/^Full body \(recommended\)/)).toBeChecked();
+    await userEvent.click(screen.getByRole('button', { name: 'Start programme' }));
+    await waitFor(() => expect(stored(storage).training?.splitId).toBe('full-body-1'));
+  });
+});
+
 describe('Training notices', () => {
   it('always shows the safety notice once there is a profile', () => {
     setup({ profile: trained });
